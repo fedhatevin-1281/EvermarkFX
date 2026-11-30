@@ -53,15 +53,30 @@ module.exports = async function handler(req, res) {
         const rows = await sbFetch(`transactions?id=eq.${encodeURIComponent(txId)}&limit=1`);
         const tx = Array.isArray(rows) ? rows[0] : null;
         if (!tx) return res.status(404).json({ success: false, error: 'Withdrawal transaction not found' });
-        if (tx.status !== 'pending_verification') return res.status(400).json({ success: false, error: `Cannot verify withdrawal with status: ${tx.status}. Expected: pending_verification. Database constraint may need update.` });
+        if (tx.status !== 'pending_verification') return res.status(400).json({ success: false, error: `Cannot verify withdrawal with status: ${tx.status}. Expected: pending_verification.` });
 
         if (approve !== false) {
           // Admin approved - deduct balance (admin sends funds manually)
+          // First verify user exists
+          const userRows = await sbFetch(`users?username=ilike.${encodeURIComponent(tx.username)}&limit=1`);
+          const user = Array.isArray(userRows) ? userRows[0] : null;
+          if (!user) return res.status(404).json({ success: false, error: `User '${tx.username}' not found in database` });
+          
+          const userBalance = Number(user.real_balance || 0);
+          const withdrawAmount = Number(tx.amount || 0);
+          if (userBalance < withdrawAmount) {
+            return res.status(400).json({ success: false, error: `Insufficient balance. User has KES ${userBalance.toFixed(2)}, withdrawal amount is KES ${withdrawAmount.toFixed(2)}` });
+          }
+
           const newBalance = await sbRpc('adjust_user_balance', {
             p_username: tx.username,
-            p_delta: -Number(tx.amount),
+            p_delta: -withdrawAmount,
             p_is_demo: false
           });
+
+          if (newBalance === null || newBalance === undefined) {
+            return res.status(500).json({ success: false, error: 'Failed to adjust user balance - RPC returned null' });
+          }
 
           await sbFetch(`transactions?id=eq.${encodeURIComponent(txId)}`, {
             method: 'PATCH',
