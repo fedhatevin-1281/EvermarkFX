@@ -115,6 +115,7 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg-primary);col
 /* User menu dropdown */
 .user-menu{position:relative}
 .user-menu-trigger{cursor:pointer}
+.user-menu-avatar{display:none}
 .user-menu-dropdown{
   display:none;position:absolute;top:calc(100% + 6px);right:0;
   min-width:180px;background:var(--bg-card);border:1px solid var(--border);
@@ -205,8 +206,6 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg-primary);col
 .trade-btn.active-trade{cursor:pointer}
 .trade-btn.active-trade .label{font-size:12px;letter-spacing:.5px;opacity:.95}
 .trade-btn.active-trade .sub{display:block!important;font-size:12px;font-weight:700}
-.trade-btn.cashout .label{font-size:14px}
-.trade-btn.cashout .sub{font-size:13px;font-weight:700}
 .trade-btn.disabled{opacity:.4;pointer-events:none;filter:grayscale(.3)}
 .trade-btn.processing{pointer-events:none;opacity:.85}
 .trade-btn.processing .label{display:flex;align-items:center;gap:6px;font-size:13px}
@@ -260,11 +259,6 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg-primary);col
   .pp-modal-box{max-width:100%;height:100vh;border-radius:0;border:none}
   .pp-modal-overlay{padding:0}
 }
-
-/* Cancel-mode styling: amber/gold secondary button during prestart window */
-.trade-btn.cancel-mode{background:var(--gold)!important;color:#000;box-shadow:0 4px 20px rgba(255,193,7,.4)!important;animation:cancelPulse 1.2s ease-in-out infinite}
-.trade-btn.cancel-mode .label,.trade-btn.cancel-mode .sub{color:#000}
-@keyframes cancelPulse{0%,100%{box-shadow:0 4px 20px rgba(255,193,7,.4)}50%{box-shadow:0 4px 28px rgba(255,193,7,.7)}}
 
 /* When a trade is placed, primary button is "locked in" — desaturate but readable */
 .trade-btn.active-trade.disabled{opacity:.55;filter:grayscale(.35)}
@@ -435,6 +429,9 @@ body.demo-active .trade-btn-sell{background:linear-gradient(135deg,#7c3aed,#5b21
   .header-right{gap:4px;flex-shrink:0}
   #authButtonsWrap{gap:3px;flex-shrink:0}
   #authButtonsWrap .btn-sm{padding:4px 7px;font-size:10px}
+  .user-menu-trigger{width:30px;height:30px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+  .user-menu-avatar{display:inline}
+  .user-menu-name,.user-menu-arrow{display:none}
   .instrument-bar{padding:8px 12px;gap:10px}
   .rate-val{font-size:18px}
   .rate-change{font-size:10px;padding:2px 5px}
@@ -565,8 +562,8 @@ body.demo-active .trade-btn-sell{background:linear-gradient(135deg,#7c3aed,#5b21
     </div>
 
     <div class="user-menu" id="userMenuWrap" style="display: block;" bis_skin_checked="1">
-      <button class="btn-sm btn-ghost user-menu-trigger" onclick="toggleUserMenu(event)">
-        <span id="userNameNav">Flemzy11 ▾</span> ▾
+      <button class="btn-sm btn-ghost user-menu-trigger" onclick="toggleUserMenu(event)" aria-label="Account menu">
+        <span id="userNameNav" class="user-menu-name">Account ▾</span><span id="userInitialNav" class="user-menu-avatar" aria-hidden="true"></span><span class="user-menu-arrow" aria-hidden="true"> ▾</span>
       </button>
       <div class="user-menu-dropdown" id="userMenuDropdown" bis_skin_checked="1">
         <a href="/profile.html" class="user-menu-item">
@@ -629,8 +626,9 @@ body.demo-active .trade-btn-sell{background:linear-gradient(135deg,#7c3aed,#5b21
     <div class="chart-area" bis_skin_checked="1">
       <canvas id="chartCanvas" width="1341" height="581" style="width: 894px; height: 387.333px;"></canvas>
       <div class="chart-overlay-tl" bis_skin_checked="1">
-        <button class="tf-btn active" onclick="setTF(this,3)">3s</button>
+        <button class="tf-btn" onclick="setTF(this,3)">3s</button>
         <button class="tf-btn" onclick="setTF(this,5)">5s</button>
+        <button class="tf-btn active" onclick="setTF(this,6)">6s</button>
         <button class="tf-btn" onclick="setTF(this,10)">10s</button>
         <button class="tf-btn" onclick="setTF(this,30)">30s</button>
       </div>
@@ -653,18 +651,18 @@ body.demo-active .trade-btn-sell{background:linear-gradient(135deg,#7c3aed,#5b21
       <div class="timer-section" bis_skin_checked="1">
         <div class="timer-ring" bis_skin_checked="1">
           <svg viewBox="0 0 44 44"><circle class="track" cx="22" cy="22" r="18"></circle><circle class="progress" cx="22" cy="22" r="18" id="timerCircle" stroke-dasharray="113.1" stroke-dashoffset="0" style="stroke-dashoffset: 0; stroke: rgb(0, 200, 83);"></circle></svg>
-          <span class="timer-val" id="timerVal">3</span>
+          <span class="timer-val" id="timerVal">6</span>
         </div>
         <span class="timer-label" id="timerLabel">Duration</span>
       </div>
       <div class="trade-buttons" bis_skin_checked="1">
         <button class="trade-btn trade-btn-buy" id="buyBtn" onclick="placeTrade('buy')">
           <span class="label">BUY</span>
-          <span class="sub" id="buySub" style="display: none;">Starts in 1s</span>
+          <span class="sub" id="buySub" style="display: none;"></span>
         </button>
         <button class="trade-btn trade-btn-sell" id="sellBtn" onclick="placeTrade('sell')">
           <span class="label">SELL</span>
-          <span class="sub" id="sellSub" style="display: none;">Tap to Refund</span>
+          <span class="sub" id="sellSub" style="display: none;"></span>
         </button>
       </div>
       <div class="profit-bar" bis_skin_checked="1">
@@ -843,12 +841,6 @@ function playSound(type){
       gain.gain.setValueAtTime(0.2, now);
       gain.gain.linearRampToValueAtTime(0, now + 0.55);
       osc.start(now); osc.stop(now + 0.55);
-    } else if (type === 'cashout') {
-      osc.frequency.setValueAtTime(600, now);
-      osc.frequency.exponentialRampToValueAtTime(1200, now + 0.15);
-      gain.gain.setValueAtTime(0.2, now);
-      gain.gain.linearRampToValueAtTime(0, now + 0.15);
-      osc.start(now); osc.stop(now + 0.15);
     }
   } catch(e){}
 }
@@ -871,11 +863,10 @@ function formatCurrency(amount, includeSymbol = true){
 // PLATFORM CONFIGURATION & STATE
 // ═══════════════════════════════════════════
 const CFG = {
-  TICK: 120, MAX_PTS: 80, TRADE_DUR: 3, PAYOUT: 0.148, Y_MAX: 3.0,
+  TICK: 120, MAX_PTS: 80, TRADE_DUR: 6, PAYOUT: 0.148, Y_MAX: 3.0,
   SPIKE_FREQ: 0.12, CRASH_FREQ: 0.02, BASE_LEVEL: 0.5, SPIKE_MAX: 2.8, CRASH_DEPTH: -2.8,
   MIN_STAKE: 10, MAX_STAKE: 50000, MIN_DEPOSIT: 300, MIN_WITHDRAW: 100,
   MAX_MULT: 5.0,
-  PRESTART_WAIT: 1,
   AUTOSELL_MULT: 2.5,
   SCALE: 1,
 };
@@ -888,8 +879,6 @@ let tradeTimer = CFG.TRADE_DUR;
 let high24 = 2.8;
 let low24 = -2.8;
 let tradePhase = 'idle';
-let prestartLeft = 0;
-let prestartInterval = null;
 let tickInterval = null;
 
 let eng = {
@@ -1023,7 +1012,7 @@ function nextP(){
   eng.tick++;
   let p = rate;
 
-  const outcomeRule = (activeTrade && (tradePhase === 'active' || tradePhase === 'prestart')) ? (activeTrade.plannedOutcome || 'force_win') : 'auto';
+  const outcomeRule = (activeTrade && tradePhase === 'active') ? (activeTrade.plannedOutcome || 'force_win') : 'auto';
 
   if (outcomeRule === 'force_win') {
     // If trade is BUY: force upward trajectory above entryRate, suppress dips & crashes completely
@@ -1518,13 +1507,16 @@ function checkUserSession(){
   const authWrap = document.getElementById('authButtonsWrap');
   const userWrap = document.getElementById('userMenuWrap');
   const nameNav = document.getElementById('userNameNav');
+  const initialNav = document.getElementById('userInitialNav');
   const depPhone = document.getElementById('depositPhone');
   const withPhone = document.getElementById('withdrawPhoneDisplay');
 
   if (currentUser && (currentUser.username || currentUser.email)) {
     if (authWrap) authWrap.style.display = 'none';
     if (userWrap) userWrap.style.display = 'block';
-    if (nameNav) nameNav.textContent = (currentUser.username || currentUser.name || 'Account') + ' ▾';
+    const displayName = (currentUser.username || currentUser.name || currentUser.email || 'Account').trim() || 'Account';
+    if (nameNav) nameNav.textContent = displayName + ' ▾';
+    if (initialNav) initialNav.textContent = Array.from(displayName)[0].toUpperCase();
     if (currentUser.phone) {
       if (depPhone) depPhone.value = currentUser.phone;
       if (withPhone) withPhone.textContent = currentUser.phone;
@@ -1587,16 +1579,6 @@ function applyPlatformConfig(overrideCfg){
 
   const maxMultVal = parseFloat(savedCfg.maxMult ?? savedCfg.trade?.max_multiplier ?? CFG.MAX_MULT);
   if (!isNaN(maxMultVal)) CFG.MAX_MULT = maxMultVal;
-
-  const durationVal = parseInt(savedCfg.duration ?? savedCfg.trade?.duration ?? CFG.TRADE_DUR);
-  if (!isNaN(durationVal) && durationVal > 0) {
-    CFG.TRADE_DUR = durationVal;
-    const timerVal = document.getElementById('timerVal');
-    if (timerVal && tradePhase === 'idle') timerVal.textContent = CFG.TRADE_DUR;
-  }
-
-  const prestartVal = parseInt(savedCfg.prestart ?? savedCfg.trade?.prestart_wait ?? CFG.PRESTART_WAIT);
-  if (!isNaN(prestartVal) && prestartVal >= 0) CFG.PRESTART_WAIT = prestartVal;
 
   const autosellVal = parseFloat(savedCfg.autosell ?? savedCfg.trade?.autosell_multiplier ?? CFG.AUTOSELL_MULT);
   if (!isNaN(autosellVal)) CFG.AUTOSELL_MULT = autosellVal;
@@ -1783,8 +1765,6 @@ async function syncPlatformSettings() {
     const maxStake = parseFloat(s.maxStake ?? s.trade?.max_stake ?? localCfg.maxStake ?? 50000);
     const maxMult = parseFloat(s.maxMult ?? s.trade?.max_multiplier ?? localCfg.maxMult ?? 5.0);
     const autosell = parseFloat(s.autosell ?? s.trade?.autosell_multiplier ?? localCfg.autosell ?? 2.5);
-    const duration = parseInt(s.duration ?? s.trade?.duration ?? localCfg.duration ?? 3);
-    const prestart = parseInt(s.prestart ?? s.trade?.prestart_wait ?? localCfg.prestart ?? 1);
 
     const minWithdraw = parseFloat(s.minWithdraw ?? s.withdraw?.min_withdrawal ?? localCfg.minWithdraw ?? 100);
     const maxWithdraw = parseFloat(s.maxWithdraw ?? s.withdraw?.max_withdrawal ?? localCfg.maxWithdraw ?? 100000);
@@ -1816,8 +1796,6 @@ async function syncPlatformSettings() {
       maxStake,
       maxMult,
       autosell,
-      duration,
-      prestart,
       minWithdraw,
       maxWithdraw,
       usdRate: usdRateVal,
@@ -1843,9 +1821,7 @@ async function syncPlatformSettings() {
         min_stake: minStake,
         max_stake: maxStake,
         max_multiplier: maxMult,
-        autosell_multiplier: autosell,
-        duration,
-        prestart_wait: prestart
+        autosell_multiplier: autosell
       },
       withdraw: {
         min_withdrawal: minWithdraw,
@@ -1948,14 +1924,6 @@ function startTimer(dur){
   },1000);
 }
 
-function showPrestartTimer(secs, total){
-  const circ=2*Math.PI*18,c=document.getElementById('timerCircle'),v=document.getElementById('timerVal');
-  const lbl=document.getElementById('timerLabel'); if(lbl)lbl.textContent='Starting';
-  v.textContent = secs;
-  c.style.strokeDashoffset = (1 - secs/total) * circ;
-  c.style.stroke = '#ffc107';
-}
-
 function resetTimer(){
   clearInterval(tInt);
   tradeTimer=CFG.TRADE_DUR;
@@ -1999,16 +1967,7 @@ async function placeTrade(type){
     localStorage.setItem('evermarkDemoBalance',demoBalance.toString());
     activeTrade={type,entryRate:rate,stake,tradeId,isDemo:true,plannedOutcome};
     updateHUD();
-    showHeroToast('Demo trade: ' + formatCurrency(stake) + ' staked','Virtual funds · No risk',2800);
-    _setupTradeButtons(type);
-
-    if (uname) {
-      fetch('/api/trade', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'place', username: uname, stake, is_demo: true, is_simulated: IS_SIMUTED, trade_type: type, entry_rate: rate, trade_id: tradeId })
-      }).catch(()=>{});
-    }
+    startPlacedTrade(activeTrade, uname);
     return;
   }
 
@@ -2024,31 +1983,47 @@ async function placeTrade(type){
   activeTrade={type,entryRate:rate,stake,tradeId,isDemo:false,plannedOutcome};
   updateHUD();
 
-  showHeroToast(
-    'Stake of ' + formatCurrency(stake) + ' placed',
-    'Trade starting in <strong>' + Math.max(1, CFG.PRESTART_WAIT) + 's</strong>',
-    3000
-  );
-  _setupTradeButtons(type);
+  startPlacedTrade(activeTrade, uname);
+}
 
-  if (uname) {
-    fetch('/api/trade', {
+function startPlacedTrade(trade, username) {
+  trade.username = username;
+  trade.placement = (username
+    ? fetch('/api/trade', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'place', username: uname, stake, is_demo: false, is_simulated: IS_SIMUTED, trade_type: type, entry_rate: rate, trade_id: tradeId })
+      body: JSON.stringify({ action: 'place', username, stake: trade.stake, is_demo: trade.isDemo, is_simulated: IS_SIMUTED, trade_type: trade.type, entry_rate: trade.entryRate, trade_id: trade.tradeId })
+    }).then(async response => {
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.error || 'Trade placement failed');
+      return data;
     })
-    .then(r => r.ok ? r.json() : null)
-    .then(data => {
-      if (data && data.success && data.new_balance !== undefined) {
-        if (activeTrade && activeTrade.tradeId === tradeId) {
-          balance = data.new_balance;
-          localStorage.setItem('evermarkRealBalance', balance.toString());
-          updateHUD();
-        }
+    : Promise.resolve(null)
+  ).then(data => {
+    if (activeTrade === trade) {
+      if (data && !trade.isDemo && data.new_balance !== undefined) {
+        balance = data.new_balance;
+        localStorage.setItem('evermarkRealBalance', balance.toString());
+        updateHUD();
       }
-    })
-    .catch(()=>{});
-  }
+      showHeroToast('Trade placed', (trade.isDemo ? 'Demo stake: ' : 'Real stake: ') + formatCurrency(trade.stake));
+    }
+    return true;
+  }, error => {
+    if (activeTrade === trade) {
+      activeTrade = null;
+      tradePhase = 'idle';
+      resetTimer(); resetBtns(); updateHUD();
+      document.getElementById('profitDisplay').textContent = formatCurrency(0);
+      document.getElementById('profitDisplay').className = 'profit-val neutral';
+      const message = document.createElement('span');
+      message.textContent = error.message;
+      showToast('Trade placement could not be confirmed', {sub: message.innerHTML + '. Refresh your balance before trading again.', kind:'warn'});
+      syncUserBalance();
+    }
+    return false;
+  });
+  _setupTradeButtons(trade.type);
 }
 
 function _setupTradeButtons(type){
@@ -2057,83 +2032,22 @@ function _setupTradeButtons(type){
   const secondaryBtn = (type==='buy') ? sb : bb;
 
   primaryBtn.classList.add('active-trade','disabled');
-  primaryBtn.classList.remove('cashout','processing');
+  primaryBtn.classList.remove('processing');
+  primaryBtn.disabled = true;
   primaryBtn.onclick = null;
 
-  secondaryBtn.classList.remove('disabled','processing');
-  secondaryBtn.classList.add('active-trade','cancel-mode');
-  secondaryBtn.onclick = () => cancelTrade();
-
-  tradePhase = 'prestart';
-  prestartLeft = Math.max(1, CFG.PRESTART_WAIT);
-  const prestartTotal = prestartLeft;
-  showPrestartTimer(prestartLeft, prestartTotal);
-  updateActiveButton();
-
-  clearInterval(prestartInterval);
-  prestartInterval = setInterval(() => {
-    prestartLeft--;
-    if (prestartLeft <= 0) {
-      clearInterval(prestartInterval);
-      tradePhase = 'active';
-      secondaryBtn.classList.remove('cancel-mode');
-      secondaryBtn.classList.add('cashout');
-      secondaryBtn.onclick = () => resolveTrade('manual');
-      startTimer(CFG.TRADE_DUR);
-    } else {
-      showPrestartTimer(prestartLeft, prestartTotal);
-    }
-    updateActiveButton();
-  }, 1000);
-}
-
-function cancelTrade(){
-  if(!activeTrade || tradePhase !== 'prestart')return;
-  clearInterval(prestartInterval);
-  const tradeRef = activeTrade.tradeId;
-  const stake = activeTrade.stake;
-  const isDemo = activeTrade.isDemo;
-  const uname = currentUser ? (currentUser.username || currentUser.email || '') : '';
-
-  if(isDemo){
-    demoBalance += stake;
-    localStorage.setItem('evermarkDemoBalance', demoBalance.toString());
-  } else {
-    balance += stake;
-    localStorage.setItem('evermarkRealBalance', balance.toString());
-  }
-
-  showToast('Trade cancelled', {sub:'Stake refunded in full', kind:'info'});
-  activeTrade = null; tradePhase = 'idle';
-  resetBtns(); resetTimer(); updateHUD();
-  document.getElementById('profitDisplay').textContent = formatCurrency(0);
-  document.getElementById('profitDisplay').className='profit-val neutral';
-
-  if (uname) {
-    fetch('/api/trade', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'cancel', username: uname, stake, is_demo: isDemo, trade_id: tradeRef })
-    }).catch(()=>{});
-  }
+  secondaryBtn.classList.remove('processing');
+  secondaryBtn.classList.add('disabled');
+  secondaryBtn.disabled = true;
+  secondaryBtn.onclick = null;
+  tradePhase = 'active';
+  startTimer(CFG.TRADE_DUR);
+  primaryBtn.querySelector('.sub').style.display = 'block';
+  primaryBtn.querySelector('.sub').textContent = 'Active · ' + formatCurrency(activeTrade.stake);
 }
 
 function updateActiveButton() {
   if (!activeTrade) return;
-  const bb=document.getElementById('buyBtn'),sb=document.getElementById('sellBtn');
-  const primaryBtn   = (activeTrade.type==='buy') ? bb : sb;
-  const secondaryBtn = (activeTrade.type==='buy') ? sb : bb;
-
-  if (tradePhase === 'prestart') {
-    primaryBtn.querySelector('.sub').style.display = 'block';
-    primaryBtn.querySelector('.label').textContent = activeTrade.type === 'buy' ? 'BUY' : 'SELL';
-    primaryBtn.querySelector('.sub').textContent = 'Starts in ' + prestartLeft + 's';
-
-    secondaryBtn.querySelector('.sub').style.display = 'block';
-    secondaryBtn.querySelector('.label').textContent = 'CANCEL (' + prestartLeft + 's)';
-    secondaryBtn.querySelector('.sub').textContent = 'Tap to Refund';
-    return;
-  }
 
   if (tradePhase !== 'active') return;
 
@@ -2151,21 +2065,6 @@ function updateActiveButton() {
     return;
   }
 
-  const capPayout = activeTrade.stake * CFG.MAX_MULT;
-  const livePayout = Math.min(rawPayout, capPayout);
-  const effectiveMult = livePayout / activeTrade.stake;
-  const capped = rawPayout > capPayout && rateDiff > 0;
-
-  const payoutStr = formatCurrency(livePayout);
-  const multStr   = rateDiff > 0 ? '×' + effectiveMult.toFixed(2) + (capped ? ' (max)' : '') : '×0.00';
-
-  primaryBtn.querySelector('.sub').style.display = 'block';
-  primaryBtn.querySelector('.label').textContent = activeTrade.type === 'buy' ? 'BUY' : 'SELL';
-  primaryBtn.querySelector('.sub').textContent = 'Active · ' + formatCurrency(activeTrade.stake);
-
-  secondaryBtn.querySelector('.sub').style.display = 'block';
-  secondaryBtn.querySelector('.label').textContent = 'CASHOUT';
-  secondaryBtn.querySelector('.sub').textContent = multStr + ' · ' + payoutStr;
 }
 
 // Celebration FX
@@ -2176,14 +2075,14 @@ function launchCelebration() {
 async function resolveTrade(reason) {
   if(!activeTrade || tradePhase !== 'active')return;
   tradePhase = 'resolving';
-  clearInterval(prestartInterval);
 
   const {type, entryRate, stake, isDemo, tradeId: currentTradeId} = activeTrade;
+  const trade = activeTrade;
+  const exitRate = rate;
   const bb=document.getElementById('buyBtn'),sb=document.getElementById('sellBtn');
   const secondaryBtn = (type==='buy') ? sb : bb;
   if (secondaryBtn) {
     secondaryBtn.classList.add('processing');
-    secondaryBtn.classList.remove('cashout');
     secondaryBtn.onclick = null;
     secondaryBtn.querySelector('.label').textContent = 'Processing...';
     secondaryBtn.querySelector('.sub').style.display = 'none';
@@ -2200,21 +2099,21 @@ async function resolveTrade(reason) {
   } else if (outcomeRule === 'force_win') {
     // Guaranteed Win rule (immune to crashes)
     won = true;
-    const rateDiff = Math.max(Math.abs(rate - entryRate), 0.35);
+    const rateDiff = Math.max(Math.abs(exitRate - entryRate), 0.35);
     const mult = Math.min(Math.max(1 + rateDiff * 8, 1.45), CFG.MAX_MULT);
     payout = +(stake * mult).toFixed(2);
   } else if (reason === 'crash') {
     // For SELL bets, a downward crash is a massive WIN!
     if (type === 'sell') {
       won = true;
-      const mult = Math.min(1 + Math.max(Math.abs(entryRate - rate) * 10, 0.45), CFG.MAX_MULT);
+      const mult = Math.min(1 + Math.max(Math.abs(entryRate - exitRate) * 10, 0.45), CFG.MAX_MULT);
       payout = +(stake * mult).toFixed(2);
     } else {
       won = false;
       payout = 0;
     }
   } else {
-    const rateDiff = (type === 'buy') ? (rate - entryRate) : (entryRate - rate);
+    const rateDiff = (type === 'buy') ? (exitRate - entryRate) : (entryRate - exitRate);
     if (rateDiff > 0 || reason === 'autosell') {
       won = true;
       const mult = Math.min(1 + Math.max(rateDiff * 10, 0.25), CFG.MAX_MULT);
@@ -2225,7 +2124,8 @@ async function resolveTrade(reason) {
     }
   }
 
-  const uname = currentUser ? (currentUser.username || currentUser.email || '') : '';
+  if (!await trade.placement) return;
+  const uname = trade.username;
 
   if (isDemo) {
     if (won) { demoBalance += payout; localStorage.setItem('evermarkDemoBalance', demoBalance.toString()); }
@@ -2254,7 +2154,7 @@ async function resolveTrade(reason) {
         payout,
         is_demo: isDemo,
         is_simulated: IS_SIMUTED,
-        exit_rate: rate,
+        exit_rate: exitRate,
         multiplier: stake > 0 ? (payout / stake) : 1
       })
     })
@@ -2275,7 +2175,7 @@ async function resolveTrade(reason) {
     .catch(()=>{});
   }
 
-  showResult(won, stake, payout, entryRate, rate, type, reason);
+  showResult(won, stake, payout, entryRate, exitRate, type, reason);
   if (won) {
     launchCelebration();
     const traderName = currentUser ? currentUser.username : (isDemo ? 'DemoTrader' : 'Guest');
@@ -2289,10 +2189,10 @@ async function resolveTrade(reason) {
 }
 
 function resetBtns(){
-  clearInterval(prestartInterval);
   const bb=document.getElementById('buyBtn'),sb=document.getElementById('sellBtn');
   [bb,sb].forEach(b=>{
-    b.classList.remove('active-trade','cashout','cancel-mode','processing','disabled');
+    b.classList.remove('active-trade','processing','disabled');
+    b.disabled = false;
     b.querySelector('.sub').style.display='none';
   });
   bb.querySelector('.label').textContent='BUY';
