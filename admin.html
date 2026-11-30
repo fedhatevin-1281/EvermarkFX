@@ -33,6 +33,7 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg-primary);col
 .login-box h1{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;margin-bottom:6px}
 .login-box p{font-size:13px;color:var(--text-secondary);margin-bottom:24px}
 .login-error{background:var(--red-bg);color:var(--red);border:1px solid rgba(255,23,68,.3);border-radius:8px;padding:10px;font-size:12px;font-weight:600;margin-bottom:16px;display:none}
+.login-fields{display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
 
 /* Header */
 .header{height:56px;background:var(--bg-secondary);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 18px;gap:12px;position:sticky;top:0;z-index:50}
@@ -129,11 +130,17 @@ tr:last-child td{border-bottom:none}
     <p>Enter your authorized admin email to access the portal</p>
     <div class="login-error" id="loginError"></div>
     <form id="loginForm" onsubmit="handleLogin(event)">
-      <div class="field">
-        <label>Admin Email</label>
-        <input class="input" id="loginEmail" type="email" placeholder="you@example.com" required autocomplete="email" autofocus>
+      <div class="login-fields">
+        <div class="field">
+          <label>Admin Email</label>
+          <input class="input" id="loginEmail" type="email" placeholder="you@example.com" required autocomplete="email" autofocus>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input class="input" id="loginPassword" type="password" placeholder="Enter admin password" required autocomplete="off">
+        </div>
       </div>
-      <button type="submit" class="btn btn-green" id="loginBtn" style="width:100%;justify-content:center;margin-top:8px">Sign In</button>
+      <button type="submit" class="btn btn-green" id="loginBtn" style="width:100%;justify-content:center;">Sign In</button>
     </form>
   </div>
 </div>
@@ -403,8 +410,18 @@ function clearAdminSession() {
 async function handleLogin(e) {
   e.preventDefault();
   const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const password = document.getElementById('loginPassword').value;
   const errEl = document.getElementById('loginError');
   const btn = document.getElementById('loginBtn');
+  
+  const ADMIN_PASSWORD = 'Admin@Ever4';
+  
+  if (password !== ADMIN_PASSWORD) {
+    errEl.textContent = 'Invalid password';
+    errEl.style.display = 'block';
+    return;
+  }
+  
   errEl.style.display = 'none';
   btn.textContent = 'Verifying...';
   btn.disabled = true;
@@ -438,6 +455,7 @@ function adminLogout() {
   document.getElementById('adminDashboard').style.display = 'none';
   document.getElementById('loginScreen').style.display = 'flex';
   document.getElementById('loginEmail').value = '';
+  document.getElementById('loginPassword').value = '';
 }
 
 function showDashboard(admin) {
