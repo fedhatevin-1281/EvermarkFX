@@ -701,6 +701,20 @@ async function rejectWithdrawal(txId) {
   }
 }
 
+async function confirmWithdrawal(txId) {
+  const tx = adminLedger.find(t => t.id === txId);
+  if (!tx) return;
+  if (!confirm(`Mark as sent?\n\nUser: ${tx.username}\nPhone: ${tx.phone}\nAmount: ${fmtKES(tx.amount)}\n\n(Confirm that you've sent this via M-Pesa)`)) return;
+  try {
+    const admin = getAdminSession();
+    await postAdminApi({ action: 'verify_withdrawal', txId, approve: true, admin_email: admin.email });
+    toast(`Withdrawal approved and balance deducted for ${tx.username}`);
+    await loadDashboardData();
+  } catch (err) {
+    toast(err.message, 'err');
+  }
+}
+
 async function creditFailedTx(txId) {
   const tx = adminLedger.find(t => t.id === txId && t.status === 'failed');
   if (!tx) return;

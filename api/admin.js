@@ -52,7 +52,8 @@ module.exports = async function handler(req, res) {
         const { txId, approve, reason, admin_email } = body;
         const rows = await sbFetch(`transactions?id=eq.${encodeURIComponent(txId)}&limit=1`);
         const tx = Array.isArray(rows) ? rows[0] : null;
-        if (!tx || tx.status !== 'pending_verification') return res.status(404).json({ success: false, error: 'Withdrawal request not found' });
+        if (!tx) return res.status(404).json({ success: false, error: 'Withdrawal transaction not found' });
+        if (tx.status !== 'pending_verification') return res.status(400).json({ success: false, error: `Cannot verify withdrawal with status: ${tx.status}. Expected: pending_verification. Database constraint may need update.` });
 
         if (approve !== false) {
           // Admin approved - deduct balance (admin sends funds manually)
