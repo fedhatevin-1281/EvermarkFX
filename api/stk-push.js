@@ -57,7 +57,7 @@ module.exports = async function handler(req, res) {
       });
     } catch (gwErr) {
       // Mark failed in Supabase so admin can manually credit from Admin Portal
-      await sbFetch(`transactions?reference=eq.${encodeURIComponent(reference)}`, {
+      await sbFetch(`transactions?reference=eq.${encodeURIComponent(reference)}&status=eq.pending`, {
         method: 'PATCH',
         body: {
           status: 'failed',
