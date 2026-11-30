@@ -1,15 +1,19 @@
 const { isConfigured, sbFetch, findOrCreateUser } = require('../lib/supabase');
 const makamesco = require('../lib/makamesco');
 
+const USD_RATE = 129.00;
+const MIN_DEPOSIT_USD = 2.50;
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
 
   const { username, phone, amount } = req.body || {};
   const cleanPhone = String(phone || '').replace(/\D/g, '');
   const kesAmount = Math.round(Number(amount || 0));
+  const usdAmount = Math.round((kesAmount / USD_RATE) * 100) / 100;
 
-  if (!username || !/^254[71]\d{8}$/.test(cleanPhone) || kesAmount < 300) {
-    return res.status(400).json({ success: false, error: 'Valid username, 2547XXXXXXXX phone, and minimum deposit of KES 300 are required' });
+  if (!username || !/^254[71]\d{8}$/.test(cleanPhone) || usdAmount < MIN_DEPOSIT_USD) {
+    return res.status(400).json({ success: false, error: `Valid username, 2547XXXXXXXX phone, and minimum deposit of USD $${MIN_DEPOSIT_USD} are required` });
   }
 
   const reference = 'MK-' + Date.now() + '-' + Math.floor(1000 + Math.random() * 9000);
@@ -28,7 +32,7 @@ module.exports = async function handler(req, res) {
         username: user.username,
         phone: cleanPhone,
         type: 'deposit',
-        amount: kesAmount,
+        amount: usdAmount,
         status: 'pending',
         gateway: 'makamescopay',
         note: 'MakamescoPay STK Push initiated'
@@ -40,7 +44,7 @@ module.exports = async function handler(req, res) {
         phoneNumber: cleanPhone,
         amount: kesAmount,
         accountReference: reference,
-        transactionDesc: `EvermarkFX Deposit (${user.username})`
+        transactionDesc: `EvermarkFX Deposit USD $${usdAmount} (${user.username})`
       });
 
       const checkoutRequestId = gw.checkoutRequestId || gw.CheckoutRequestID || gw.transactionId || gw.reference || reference;

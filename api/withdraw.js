@@ -1,15 +1,20 @@
 const { isConfigured, sbFetch, sbRpc } = require('../lib/supabase');
 const makamesco = require('../lib/makamesco');
 
+const USD_RATE = 129.00;
+const MIN_WITHDRAWAL_USD = 1.00;
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
   if (!isConfigured()) return res.status(503).json({ success: false, error: 'Supabase not configured' });
 
   const { username, amount, phone } = req.body || {};
-  const kesAmount = Math.round(Number(amount || 0));
+  const usdAmount = Math.round(Number(amount || 0) * 100) / 100;
+  const kesAmount = Math.round(usdAmount * USD_RATE);
   const cleanPhone = String(phone || '').replace(/\D/g, '');
-  if (!username || kesAmount < 1) {
-    return res.status(400).json({ success: false, error: 'Valid username and amount required' });
+  
+  if (!username || usdAmount < MIN_WITHDRAWAL_USD) {
+    return res.status(400).json({ success: false, error: `Valid username and minimum withdrawal USD $${MIN_WITHDRAWAL_USD} required` });
   }
 
   const refNum = 'WD-' + Date.now() + '-' + Math.floor(100 + Math.random() * 900);
@@ -17,7 +22,7 @@ module.exports = async function handler(req, res) {
   try {
     const newBalance = await sbRpc('adjust_user_balance', {
       p_username: username,
-      p_delta: -kesAmount,
+      p_delta: -usdAmount,
       p_is_demo: false
     });
 
@@ -28,7 +33,7 @@ module.exports = async function handler(req, res) {
         username,
         phone: cleanPhone,
         type: 'withdrawal',
-        amount: kesAmount,
+        amount: usdAmount,
         status: 'pending',
         gateway: 'makamescopay',
         note: 'MakamescoPay B2C payout requested'
@@ -40,14 +45,14 @@ module.exports = async function handler(req, res) {
         phoneNumber: cleanPhone,
         amount: kesAmount,
         accountReference: refNum,
-        transactionDesc: `EvermarkFX Withdrawal (${username})`
+        transactionDesc: `EvermarkFX Withdrawal USD $${usdAmount} (${username})`
       });
       await sbFetch(`transactions?reference=eq.${encodeURIComponent(refNum)}`, {
         method: 'PATCH',
         body: {
-          status: 'completed',
+          status: 'pending_verification',
           gateway_ref: gw.transactionId || gw.reference || refNum,
-          note: 'MakamescoPay B2C payout dispatched',
+          note: 'MakamescoPay B2C payout ready - awaiting admin verification',
           updated_at: new Date().toISOString()
         }
       });
@@ -56,7 +61,7 @@ module.exports = async function handler(req, res) {
       // Refund user balance if B2C payout fails immediately and mark failed in ledger
       const refundedBalance = await sbRpc('adjust_user_balance', {
         p_username: username,
-        p_delta: kesAmount,
+        p_delta: usdAmount,
         p_is_demo: false
       });
       await sbFetch(`transactions?reference=eq.${encodeURIComponent(refNum)}`, {
