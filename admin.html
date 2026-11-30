@@ -293,8 +293,8 @@ tr:last-child td{border-bottom:none}
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">Successful Deposits (Auto-Credited)</div>
-            <div class="card-sub">Deposits completed via gateway without manual intervention</div>
+            <div class="card-title">Today's Successful Deposits (Auto-Credited)</div>
+            <div class="card-sub">Deposits completed via gateway today without manual intervention (resets at midnight)</div>
           </div>
         </div>
         <div class="table-wrap">
@@ -691,11 +691,28 @@ function renderFailedQueue() {
 
 function renderSuccessfulDeposits() {
   const tbody = document.getElementById('successfulDepositsBody');
-  const rows = adminLedger.filter(t => t.type === 'deposit' && t.status === 'completed').sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 50);
+  
+  // Get today's date at midnight UTC
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  
+  // Filter for today's successful deposits only
+  const rows = adminLedger
+    .filter(t => {
+      if (t.type !== 'deposit' || t.status !== 'completed') return false;
+      const txDate = new Date(t.createdAt);
+      txDate.setUTCHours(0, 0, 0, 0);
+      return txDate.getTime() === today.getTime();
+    })
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  
   if (!rows.length) {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px">No successful deposits</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px">No successful deposits today</td></tr>';
     return;
   }
+  
+  const totalDeposited = rows.reduce((sum, t) => sum + Number(t.amount || 0), 0);
+  
   tbody.innerHTML = rows.map(t => `
     <tr>
       <td class="mono">${esc(t.ref)}</td>
@@ -705,7 +722,13 @@ function renderSuccessfulDeposits() {
       <td style="color:var(--text-secondary);white-space:nowrap">${new Date(t.createdAt).toLocaleString()}</td>
       <td><span class="pill pill-green">Completed</span></td>
     </tr>
-  `).join('');
+  `).join('') + `
+    <tr style="border-top:2px solid var(--border);font-weight:600">
+      <td colspan="3" style="text-align:right">Today's Total:</td>
+      <td class="mono" style="color:var(--green)">${fmtKES(totalDeposited)}</td>
+      <td colspan="2"></td>
+    </tr>
+  `;
 }
 
 function renderWithdrawalQueue() {
