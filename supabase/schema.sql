@@ -59,10 +59,12 @@ create table if not exists public.transactions (
   phone text,
   type text not null check (type in ('deposit', 'withdrawal', 'manual_credit', 'manual_debit')),
   amount numeric(14,2) not null check (amount > 0),
-  status text not null check (status in ('pending', 'completed', 'failed', 'manual_credit', 'manual_debit')),
+  status text not null check (status in ('pending', 'completed', 'failed', 'manual_credit', 'manual_debit', 'pending_verification', 'verified')),
   gateway text not null default 'makamescopay',
   gateway_ref text,
   note text,
+  verified_by text,
+  verified_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -209,3 +211,18 @@ begin
 end;
 $$;
 
+
+-- ----------------------------------------------------------------
+-- MIGRATION: Convert existing KES balances to USD (1 USD = 129 KES)
+-- Run this ONCE after schema is created to convert all balances
+-- ----------------------------------------------------------------
+-- UPDATE public.users 
+-- SET real_balance = ROUND(real_balance / 129.00, 2),
+--     demo_balance = ROUND(demo_balance / 129.00, 2),
+--     updated_at = now()
+-- WHERE real_balance > 0 OR demo_balance > 0;
+
+-- UPDATE public.transactions 
+-- SET amount = ROUND(amount / 129.00, 2),
+--     updated_at = now()
+-- WHERE amount > 0;

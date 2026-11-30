@@ -290,6 +290,34 @@ tr:last-child td{border-bottom:none}
     </div>
   </section>
 
+  <!-- TAB 1B: PENDING WITHDRAWALS VERIFICATION -->
+  <section id="tab-withdrawals" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Pending Withdrawal Verification</div>
+          <div class="card-sub">Verify user withdrawals and send manually to M-Pesa</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ref</th>
+              <th>User</th>
+              <th>Phone</th>
+              <th>Amount</th>
+              <th>Requested</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="withdrawalQueueBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
   <!-- TAB 2: USERS & SIMULATION ACCESS -->
   <section id="tab-users" class="tab-panel">
     <div class="card">
@@ -569,6 +597,7 @@ function renderAll() {
   renderKPIs();
   renderUserSelect();
   renderFailedQueue();
+  renderWithdrawalQueue();
   renderUsers();
   renderLedger();
   renderAudit();
@@ -631,6 +660,69 @@ function renderFailedQueue() {
       <td><button class="btn btn-green btn-sm" onclick="creditFailedTx('${esc(t.id)}')">Credit Manually</button></td>
     </tr>
   `).join('');
+}
+
+function renderWithdrawalQueue() {
+  const tbody = document.getElementById('withdrawalQueueBody');
+  const rows = adminLedger.filter(t => t.type === 'withdrawal' && (t.status === 'pending' || t.status === 'pending_verification'));
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:20px">No pending withdrawals</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(t => `
+    <tr>
+      <td class="mono">${esc(t.ref)}</td>
+      <td><strong>${esc(t.username)}</strong></td>
+      <td class="mono">${esc(t.phone || '—')}</td>
+      <td class="mono" style="color:var(--gold)">${fmtKES(t.amount)}</td>
+      <td style="color:var(--text-secondary);white-space:nowrap">${new Date(t.createdAt).toLocaleString()}</td>
+      <td><span class="pill ${t.status === 'pending_verification' ? 'pill-green' : 'pill-blue'}">${t.status === 'pending_verification' ? 'Verified' : 'Pending'}</span></td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap">
+        ${t.status === 'pending' ? `<button class="btn btn-blue btn-sm" onclick="verifyWithdrawal('${esc(t.id)}')">✓ Verify</button>` : ''}
+        ${t.status === 'pending_verification' ? `<button class="btn btn-green btn-sm" onclick="confirmWithdrawal('${esc(t.id)}')">Send M-Pesa</button>` : ''}
+        <button class="btn btn-red btn-sm" onclick="rejectWithdrawal('${esc(t.id)}')">✕ Reject</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function verifyWithdrawal(txId) {
+  const tx = adminLedger.find(t => t.id === txId);
+  if (!tx) return;
+  try {
+    await postAdminApi({ action: 'verify_withdrawal', txId });
+    toast(`Withdrawal verified for ${tx.username} - ready to send`);
+    await loadDashboardData();
+  } catch (err) {
+    toast(err.message, 'err');
+  }
+}
+
+async function confirmWithdrawal(txId) {
+  const tx = adminLedger.find(t => t.id === txId);
+  if (!tx) return;
+  if (!confirm(`Send ${fmtKES(tx.amount)} to ${tx.phone} for ${tx.username}?`)) return;
+  try {
+    await postAdminApi({ action: 'send_withdrawal', txId });
+    toast(`Withdrawal sent to ${tx.phone}`);
+    await loadDashboardData();
+  } catch (err) {
+    toast(err.message, 'err');
+  }
+}
+
+async function rejectWithdrawal(txId) {
+  const tx = adminLedger.find(t => t.id === txId);
+  if (!tx) return;
+  const reason = prompt('Reason for rejection:');
+  if (!reason) return;
+  try {
+    await postAdminApi({ action: 'reject_withdrawal', txId, reason });
+    toast(`Withdrawal rejected for ${tx.username}`);
+    await loadDashboardData();
+  } catch (err) {
+    toast(err.message, 'err');
+  }
 }
 
 async function creditFailedTx(txId) {
