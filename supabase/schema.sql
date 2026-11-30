@@ -69,6 +69,11 @@ create table if not exists public.transactions (
   updated_at timestamptz not null default now()
 );
 
+-- ⚠️ MIGRATION: If you get a check constraint error on status, run this in Supabase:
+-- ALTER TABLE public.transactions DROP CONSTRAINT transactions_status_check;
+-- ALTER TABLE public.transactions ADD CONSTRAINT transactions_status_check 
+--   CHECK (status IN ('pending', 'completed', 'failed', 'manual_credit', 'manual_debit', 'pending_verification', 'verified'));
+
 create index if not exists idx_tx_status on public.transactions (status);
 create index if not exists idx_tx_username on public.transactions (lower(username));
 create index if not exists idx_tx_checkout_id on public.transactions (checkout_request_id);
