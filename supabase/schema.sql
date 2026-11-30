@@ -13,7 +13,6 @@ create table if not exists public.users (
   demo_balance numeric(14,2) not null default 10000.00,
   sim_access boolean not null default false,
   role text not null default 'trader',
-  last_reset_at date,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -209,3 +208,4 @@ begin
     and role = 'trader';
 end;
 $$;
+

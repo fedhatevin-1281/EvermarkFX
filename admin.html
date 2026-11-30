@@ -182,12 +182,12 @@ tr:last-child td{border-bottom:none}
       <div class="kpi-sub" id="kpiUsersCount">0 registered traders</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Total Deposits</div>
+      <div class="kpi-label">Today's Deposits</div>
       <div class="kpi-val" style="color:var(--green)" id="kpiDeposits">KES 0.00</div>
       <div class="kpi-sub" id="kpiManualCount">0 manual gateway recoveries</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Total Withdrawals</div>
+      <div class="kpi-label">Today's Withdrawals</div>
       <div class="kpi-val" style="color:var(--gold)" id="kpiWithdrawals">KES 0.00</div>
       <div class="kpi-sub" id="kpiNetFlow">Net inflow: KES 0.00</div>
     </div>
@@ -576,12 +576,24 @@ function renderAll() {
 
 function renderKPIs() {
   const totalBal = adminUsers.reduce((a, u) => a + (Number(u.realBalance) || 0), 0);
-  const deposits = adminLedger.filter(t => (t.type === 'deposit' && t.status === 'completed') || t.status === 'manual_credit')
+  
+  // Get today's date at midnight UTC
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  
+  // Filter for today's transactions only
+  const todaysTransactions = adminLedger.filter(t => {
+    const txDate = new Date(t.createdAt);
+    txDate.setUTCHours(0, 0, 0, 0);
+    return txDate.getTime() === today.getTime();
+  });
+  
+  const deposits = todaysTransactions.filter(t => (t.type === 'deposit' && t.status === 'completed') || t.status === 'manual_credit')
     .reduce((a, t) => a + (Number(t.amount) || 0), 0);
-  const withdrawals = adminLedger.filter(t => (t.type === 'withdrawal' && t.status === 'completed') || t.status === 'manual_debit')
+  const withdrawals = todaysTransactions.filter(t => (t.type === 'withdrawal' && t.status === 'completed') || t.status === 'manual_debit')
     .reduce((a, t) => a + (Number(t.amount) || 0), 0);
-  const failed = adminLedger.filter(t => t.status === 'failed').length;
-  const manualCredits = adminLedger.filter(t => t.status === 'manual_credit').length;
+  const failed = todaysTransactions.filter(t => t.status === 'failed').length;
+  const manualCredits = todaysTransactions.filter(t => t.status === 'manual_credit').length;
   const simCount = adminUsers.filter(u => u.simAccess).length;
 
   document.getElementById('kpiTotalBalances').textContent = fmtKES(totalBal);
