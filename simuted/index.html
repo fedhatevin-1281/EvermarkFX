@@ -808,7 +808,7 @@ let isDemoMode = savedDemoPref !== null ? (savedDemoPref === 'true') : (!current
 let demoBalance = parseFloat(localStorage.getItem('evermarkDemoBalance') || DEMO_START_BALANCE);
 if (isNaN(demoBalance) || demoBalance < 0) demoBalance = DEMO_START_BALANCE;
 
-let depositCurrency = 'kes';
+let depositCurrency = 'usd';
 let checkoutMethod = 'both';
 let usdRate = 129.00;
 let selectedAmount = 0;
@@ -865,7 +865,7 @@ function formatCurrency(amount, includeSymbol = true){
 const CFG = {
   TICK: 120, MAX_PTS: 80, TRADE_DUR: 6, PAYOUT: 0.148, Y_MAX: 3.0,
   SPIKE_FREQ: 0.12, CRASH_FREQ: 0.02, BASE_LEVEL: 0.5, SPIKE_MAX: 2.8, CRASH_DEPTH: -2.8,
-  MIN_STAKE: 10, MAX_STAKE: 50000, MIN_DEPOSIT: 300, MIN_WITHDRAW: 100,
+  MIN_STAKE: 10, MAX_STAKE: 50000, MIN_DEPOSIT: 2.50, MIN_WITHDRAW: 1.00,
   MAX_MULT: 5.0,
   AUTOSELL_MULT: 2.5,
   SCALE: 1,
@@ -1632,24 +1632,24 @@ function applyPlatformConfig(overrideCfg){
     platformUserOutcomes = {};
   }
 
-  const curr = savedCfg.currency || savedCfg.payments?.deposit_currency || localStorage.getItem('evermarkDepositCurrency');
+  const curr = savedCfg.currency || savedCfg.payments?.deposit_currency || 'usd';
   if (curr) {
     depositCurrency = curr.toLowerCase();
   }
 
-  // Keep platform Trading UI, Stakes and Balances strictly in KES
+  // Platform Trading UI, Stakes and Balances now in USD
   const headerBalIcon = document.getElementById('headerBalIcon');
-  if (headerBalIcon) headerBalIcon.textContent = 'K';
+  if (headerBalIcon) headerBalIcon.textContent = '$';
 
   const statVol = document.getElementById('stat24Volume');
-  if (statVol) statVol.textContent = 'KES 4.8M';
+  if (statVol) statVol.textContent = 'USD 37.21K';
 
   const statPay = document.getElementById('statTotalPayouts');
-  if (statPay) statPay.textContent = 'KES 32.4M';
+  if (statPay) statPay.textContent = 'USD 251.16K';
 
-  // Update Stake Controls in KES
+  // Update Stake Controls in USD
   const stakeCur = document.getElementById('stakeCurrency');
-  if (stakeCur) stakeCur.textContent = 'KES';
+  if (stakeCur) stakeCur.textContent = 'USD';
 
   const stakeInput = document.getElementById('stakeInput');
   const minS = CFG.MIN_STAKE || 10;
@@ -1685,10 +1685,10 @@ function applyPlatformConfig(overrideCfg){
   const wBal = document.getElementById('withdrawBalance');
   if (wBal) wBal.textContent = formatCurrency(balance);
   const wLabel = document.getElementById('withdrawAmtLabel');
-  if (wLabel) wLabel.textContent = 'Amount (KES)';
+  if (wLabel) wLabel.textContent = 'Amount (USD)';
   const wHint = document.getElementById('withdrawHint');
   if (wHint) {
-    const minW = CFG.MIN_WITHDRAW || 100;
+    const minW = CFG.MIN_WITHDRAW || 1.00;
     wHint.innerHTML = `<span style="color:var(--gold)">ℹ</span> Minimum withdrawal is ${formatCurrency(minW)}. Dispatched instantly to your M-Pesa number.`;
   }
 
