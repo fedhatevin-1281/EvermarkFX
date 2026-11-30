@@ -838,16 +838,16 @@ function playSound(type){
 
 // Currency Formatting Helpers - Platform trading and wallet balances are strictly in KES
 function getCurrencyCode(){
-  return 'KES';
+  return 'USD';
 }
 function getCurrencyPrefix(){
-  return 'KES ';
+  return 'USD $';
 }
 function formatCurrency(amount, includeSymbol = true){
   const num = parseFloat(amount) || 0;
   const formatted = num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   if (!includeSymbol) return formatted;
-  return `KES ${formatted}`;
+  return `USD $${formatted}`;
 }
 
 // ═══════════════════════════════════════════
