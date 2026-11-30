@@ -288,6 +288,31 @@ tr:last-child td{border-bottom:none}
           </table>
         </div>
       </div>
+
+      <!-- Successful Deposits -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Successful Deposits (Auto-Credited)</div>
+            <div class="card-sub">Deposits completed via gateway without manual intervention</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ref</th>
+                <th>User</th>
+                <th>Phone</th>
+                <th>Amount</th>
+                <th>Time</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="successfulDepositsBody"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -598,6 +623,7 @@ function renderAll() {
   renderKPIs();
   renderUserSelect();
   renderFailedQueue();
+  renderSuccessfulDeposits();
   renderWithdrawalQueue();
   renderUsers();
   renderLedger();
@@ -659,6 +685,25 @@ function renderFailedQueue() {
       <td class="mono" style="color:var(--gold)">${fmtKES(t.amount)}</td>
       <td style="color:var(--text-secondary)">${esc(t.note)}</td>
       <td><button class="btn btn-green btn-sm" onclick="creditFailedTx('${esc(t.id)}')">Credit Manually</button></td>
+    </tr>
+  `).join('');
+}
+
+function renderSuccessfulDeposits() {
+  const tbody = document.getElementById('successfulDepositsBody');
+  const rows = adminLedger.filter(t => t.type === 'deposit' && t.status === 'completed').sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 50);
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px">No successful deposits</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(t => `
+    <tr>
+      <td class="mono">${esc(t.ref)}</td>
+      <td><strong>${esc(t.username)}</strong></td>
+      <td class="mono">${esc(t.phone || '—')}</td>
+      <td class="mono" style="color:var(--green)">${fmtKES(t.amount)}</td>
+      <td style="color:var(--text-secondary);white-space:nowrap">${new Date(t.createdAt).toLocaleString()}</td>
+      <td><span class="pill pill-green">Completed</span></td>
     </tr>
   `).join('');
 }
