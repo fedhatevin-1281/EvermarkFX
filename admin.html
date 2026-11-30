@@ -178,18 +178,18 @@ tr:last-child td{border-bottom:none}
   <section class="kpi-grid">
     <div class="kpi-card">
       <div class="kpi-label">Total User Balances</div>
-      <div class="kpi-val" id="kpiTotalBalances">KES 0.00</div>
+      <div class="kpi-val" id="kpiTotalBalances">USD $0.00</div>
       <div class="kpi-sub" id="kpiUsersCount">0 registered traders</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Total Deposits</div>
-      <div class="kpi-val" style="color:var(--green)" id="kpiDeposits">KES 0.00</div>
+      <div class="kpi-val" style="color:var(--green)" id="kpiDeposits">USD $0.00</div>
       <div class="kpi-sub" id="kpiManualCount">0 manual gateway recoveries</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Total Withdrawals</div>
-      <div class="kpi-val" style="color:var(--gold)" id="kpiWithdrawals">KES 0.00</div>
-      <div class="kpi-sub" id="kpiNetFlow">Net inflow: KES 0.00</div>
+      <div class="kpi-val" style="color:var(--gold)" id="kpiWithdrawals">USD $0.00</div>
+      <div class="kpi-sub" id="kpiNetFlow">Net inflow: USD $0.00</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Failed Gateway Queue</div>
@@ -533,8 +533,8 @@ async function postAdminApi(payload) {
   return data;
 }
 
-function fmtKES(n) {
-  return 'KES ' + Number(n || 0).toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function fmtUSD(n) {
+  return 'USD $' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 function esc(s) {
@@ -584,12 +584,12 @@ function renderKPIs() {
   const manualCredits = adminLedger.filter(t => t.status === 'manual_credit').length;
   const simCount = adminUsers.filter(u => u.simAccess).length;
 
-  document.getElementById('kpiTotalBalances').textContent = fmtKES(totalBal);
+  document.getElementById('kpiTotalBalances').textContent = fmtUSD(totalBal);
   document.getElementById('kpiUsersCount').textContent = `${adminUsers.length} registered traders`;
-  document.getElementById('kpiDeposits').textContent = fmtKES(deposits);
+  document.getElementById('kpiDeposits').textContent = fmtUSD(deposits);
   document.getElementById('kpiManualCount').textContent = `${manualCredits} manual gateway recoveries`;
-  document.getElementById('kpiWithdrawals').textContent = fmtKES(withdrawals);
-  document.getElementById('kpiNetFlow').textContent = `Net inflow: ${fmtKES(deposits - withdrawals)}`;
+  document.getElementById('kpiWithdrawals').textContent = fmtUSD(withdrawals);
+  document.getElementById('kpiNetFlow').textContent = `Net inflow: ${fmtUSD(deposits - withdrawals)}`;
   document.getElementById('kpiFailedCount').textContent = failed;
   document.getElementById('kpiSimUsers').textContent = simCount;
 }
@@ -598,7 +598,7 @@ function renderUserSelect() {
   const sel = document.getElementById('adjUserSelect');
   const prev = sel.value;
   sel.innerHTML = adminUsers.map(u =>
-    `<option value="${esc(u.id)}">${esc(u.username)} (${esc(u.phone || u.email || u.id)}) — ${fmtKES(u.realBalance)}</option>`
+    `<option value="${esc(u.id)}">${esc(u.username)} (${esc(u.phone || u.email || u.id)}) — ${fmtUSD(u.realBalance)}</option>`
   ).join('');
   if (prev && adminUsers.some(u => u.id === prev)) sel.value = prev;
 }
@@ -614,7 +614,7 @@ function renderFailedQueue() {
     <tr>
       <td class="mono">${esc(t.ref)}</td>
       <td><strong>${esc(t.username)}</strong></td>
-      <td class="mono" style="color:var(--gold)">${fmtKES(t.amount)}</td>
+      <td class="mono" style="color:var(--gold)">${fmtUSD(t.amount)}</td>
       <td style="color:var(--text-secondary)">${esc(t.note)}</td>
       <td><button class="btn btn-green btn-sm" onclick="creditFailedTx('${esc(t.id)}')">Credit Manually</button></td>
     </tr>
@@ -629,7 +629,7 @@ async function creditFailedTx(txId) {
 
   try {
     await postAdminApi({ action: 'credit_failed', txId });
-    toast(`Credited ${fmtKES(tx.amount)} to ${user.username}`);
+    toast(`Credited ${fmtUSD(tx.amount)} to ${user.username}`);
     await loadDashboardData(); // Refresh all data from DB
   } catch (err) {
     toast(err.message, 'err');
@@ -652,7 +652,7 @@ async function submitManualAdjustment(e) {
   try {
     await postAdminApi({ action: 'manual_adjust', username: user.username, type, amount, reason, ref, note });
     document.getElementById('manualFundForm').reset();
-    toast(`${type === 'credit' ? 'Credited' : 'Debited'} ${fmtKES(amount)} for ${user.username}`);
+    toast(`${type === 'credit' ? 'Credited' : 'Debited'} ${fmtUSD(amount)} for ${user.username}`);
     await loadDashboardData(); // Refresh all data from DB
   } catch (err) {
     toast(err.message, 'err');
@@ -673,8 +673,8 @@ function renderUsers() {
     <tr>
       <td><strong>${esc(u.username)}</strong><div style="font-size:10px;color:var(--text-muted)">${esc(u.id)}</div></td>
       <td><div>${esc(u.phone || '—')}</div><div style="font-size:11px;color:var(--text-secondary)">${esc(u.email || '—')}</div></td>
-      <td class="mono" style="color:var(--green)">${fmtKES(u.realBalance)}</td>
-      <td class="mono">${fmtKES(u.demoBalance)}</td>
+      <td class="mono" style="color:var(--green)">${fmtUSD(u.realBalance)}</td>
+      <td class="mono">${fmtUSD(u.demoBalance)}</td>
       <td>${u.simAccess ? '<span class="pill pill-blue">Granted (/simuted)</span>' : '<span class="pill pill-muted">Standard</span>'}</td>
       <td>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -747,7 +747,7 @@ function renderLedger() {
       <td class="mono">${esc(t.ref)}</td>
       <td><strong>${esc(t.username)}</strong></td>
       <td>${esc(t.type)}</td>
-      <td class="mono">${fmtKES(t.amount)}</td>
+      <td class="mono">${fmtUSD(t.amount)}</td>
       <td>${badge(t.status)}</td>
       <td style="color:var(--text-secondary)">${esc(t.note)}</td>
     </tr>
