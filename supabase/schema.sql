@@ -13,6 +13,7 @@ create table if not exists public.users (
   demo_balance numeric(14,2) not null default 10000.00,
   sim_access boolean not null default false,
   role text not null default 'trader',
+  last_reset_at date,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -190,5 +191,21 @@ begin
   v_bal := public.adjust_user_balance(v_tx.username, v_tx.amount, false);
 
   return query select false, v_bal, v_tx.username, v_tx.amount;
+end;
+$$;
+
+-- Reset Demo Balance at Midnight
+create or replace function public.reset_demo_balance_if_needed()
+returns void
+language plpgsql
+security definer
+as $$
+begin
+  update public.users
+  set demo_balance = 10000.00,
+      last_reset_at = current_date,
+      updated_at = now()
+  where current_date > coalesce(last_reset_at, '1900-01-01')
+    and role = 'trader';
 end;
 $$;

@@ -798,6 +798,29 @@ let isDemoMode = savedDemoPref !== null ? (savedDemoPref === 'true') : (!current
 let demoBalance = parseFloat(localStorage.getItem('evermarkDemoBalance') || DEMO_START_BALANCE);
 if (isNaN(demoBalance) || demoBalance < 0) demoBalance = DEMO_START_BALANCE;
 
+// Check and reset demo balance at midnight
+(function checkMidnightReset() {
+  const lastResetDate = localStorage.getItem('evermarkLastDemoReset');
+  const today = new Date().toISOString().split('T')[0];
+  
+  if (lastResetDate !== today) {
+    demoBalance = DEMO_START_BALANCE;
+    localStorage.setItem('evermarkDemoBalance', DEMO_START_BALANCE.toString());
+    localStorage.setItem('evermarkLastDemoReset', today);
+  }
+  
+  // Schedule reset at next midnight
+  const now = new Date();
+  const tomorrow = new Date(now);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  tomorrow.setHours(0, 0, 0, 0);
+  const msUntilMidnight = tomorrow - now;
+  
+  setTimeout(() => {
+    location.reload();
+  }, msUntilMidnight);
+})();
+
 let depositCurrency = 'usd';
 let checkoutMethod = 'both';
 let usdRate = 129.00;
