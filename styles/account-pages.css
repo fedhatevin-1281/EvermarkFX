@@ -1,0 +1,35 @@
+:root{color-scheme:dark;--bg:#0a0e17;--panel:#131b2a;--border:#253550;--text:#e8edf5;--muted:#9baac0;--accent:#00c853;--danger:#ff6478}
+body.light-mode{color-scheme:light;--bg:#f0f2f5;--panel:#fff;--border:#d8dce6;--text:#1a1d26;--muted:#526079;--accent:#008e3b;--danger:#bb1737}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px 'Plus Jakarta Sans',sans-serif}
+a{color:var(--accent)}
+header{border-bottom:1px solid var(--border);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header a{text-decoration:none;font-weight:700}
+nav{display:flex;gap:18px;flex-wrap:wrap}
+main{max-width:1200px;margin:auto;padding:28px 20px 60px}
+h1,h2{font-family:'Space Grotesk',sans-serif}
+h1{margin:0 0 6px;font-size:28px}
+h2{margin:0 0 18px;font-size:19px}
+p{line-height:1.5}
+.muted{color:var(--muted)}
+.notice{border:1px solid var(--border);border-radius:8px;padding:12px;background:var(--panel)}
+.error{color:var(--danger)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:20px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px;min-width:0}
+.value{font-size:21px;font-weight:700;overflow-wrap:anywhere}
+dl{display:grid;grid-template-columns:auto 1fr;gap:12px;margin:0}
+dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+.controls,.tabs{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:16px 0}
+label{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:12px;font-weight:600}
+input,select,button{font:inherit;border:1px solid var(--border);border-radius:7px;padding:9px 10px;background:var(--bg);color:var(--text)}
+button{cursor:pointer;font-weight:700}
+button.primary,button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#001708}
+button:disabled{opacity:.55;cursor:not-allowed}
+form{display:grid;gap:12px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left}
+th,td{padding:12px;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+td{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+@media(max-width:600px){main{padding:22px 14px}header{padding:14px}}

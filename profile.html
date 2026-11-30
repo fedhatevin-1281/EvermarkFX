@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profile &amp; Wallet - evermarkFX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&amp;family=Plus+Jakarta+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/account-pages.css">
+</head>
+<body>
+<header><a href="/index.html">evermarkFX</a><nav><a href="/index.html">Trading</a><a href="/transactions.html">Trade History</a></nav></header>
+<main>
+  <h1>Profile &amp; Wallet</h1>
+  <p class="muted">Your account, balances and payment history.</p>
+  <p class="notice">The current sign-in does not verify account ownership. Do not rely on it to protect your account.</p>
+  <p id="page-status" role="status">Loading account...</p>
+  <div id="profile-content" hidden>
+    <div class="grid">
+      <section class="card"><h2>Profile</h2><dl>
+        <dt>Username</dt><dd id="username"></dd><dt>Email</dt><dd id="email"></dd>
+        <dt>Phone</dt><dd id="phone"></dd><dt>Joined</dt><dd id="created-at"></dd>
+      </dl></section>
+      <section class="card"><h2>Real balance</h2><div class="value" id="real-balance"></div><p class="muted" id="real-usd"></p></section>
+      <section class="card"><h2>Demo balance</h2><div class="value" id="demo-balance"></div><p class="muted" id="demo-usd"></p></section>
+    </div>
+    <p class="muted" id="exchange-rate"></p>
+    <div class="grid">
+      <section class="card"><h2>Deposit via MakamescoPay</h2>
+        <form id="deposit-form">
+          <label>Amount (KES)<input name="amount" type="number" step="1" required></label>
+          <label>M-Pesa phone<input name="phone" type="tel" autocomplete="tel" required placeholder="254712345678"></label>
+          <p class="muted" id="deposit-min"></p><button class="primary" type="submit">Request STK push</button>
+          <p id="deposit-status" role="status"></p>
+        </form>
+      </section>
+      <section class="card"><h2>Withdraw via M-Pesa</h2>
+        <form id="withdraw-form">
+          <label>Amount (KES)<input name="amount" type="number" step="1" required></label>
+          <label>M-Pesa phone<input name="phone" type="tel" autocomplete="tel" required placeholder="254712345678"></label>
+          <p class="muted" id="withdraw-min"></p><button class="primary" type="submit">Withdraw</button>
+          <p id="withdraw-status" role="status"></p>
+        </form>
+      </section>
+    </div>
+    <section class="card"><h2>Transactions</h2>
+      <div class="controls">
+        <label>Type<select id="tx-type"><option value="">All types</option><option value="deposit">Deposit</option><option value="withdrawal">Withdrawal</option><option value="manual_credit">Manual credit</option><option value="manual_debit">Manual debit</option></select></label>
+        <label>Status<select id="tx-status"><option value="">All statuses</option><option value="pending">Pending</option><option value="completed">Completed</option><option value="failed">Failed</option><option value="manual_credit">Manual credit</option><option value="manual_debit">Manual debit</option></select></label>
+        <button id="refresh-profile" type="button">Refresh</button>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Type</th><th>Amount</th><th>Status</th><th>Gateway reference</th><th>Created</th></tr></thead><tbody id="transactions"></tbody></table></div>
+      <p class="muted" id="tx-empty" hidden>No transactions match these filters.</p>
+    </section>
+  </div>
+</main>
+<script src="/scripts/account-pages.js"></script>
+</body>
+</html>

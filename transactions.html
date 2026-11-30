@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trade History - evermarkFX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&amp;family=Plus+Jakarta+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/account-pages.css">
+</head>
+<body>
+<header><a href="/index.html">evermarkFX</a><nav><a href="/index.html">Trading</a><a href="/profile.html">Profile &amp; Wallet</a></nav></header>
+<main>
+  <h1>Trade History</h1>
+  <p class="muted">Review your trades and performance.</p>
+  <p class="notice">The current sign-in does not verify account ownership. Do not rely on it to protect your account.</p>
+  <div class="tabs" role="tablist" aria-label="Trade account">
+    <button type="button" role="tab" data-mode="real" aria-selected="true">Real</button>
+    <button type="button" role="tab" data-mode="demo" aria-selected="false">Demo</button>
+    <button type="button" role="tab" data-mode="simulated" aria-selected="false" hidden>Simulated</button>
+  </div>
+  <p id="page-status" role="status">Loading trades...</p>
+  <div id="history-content" hidden>
+    <div class="grid">
+      <section class="card"><span class="muted">Total Trades</span><div class="value" id="total-trades"></div></section>
+      <section class="card"><span class="muted">Win Rate</span><div class="value" id="win-rate"></div></section>
+      <section class="card"><span class="muted">Total Stake</span><div class="value" id="total-stake"></div></section>
+      <section class="card"><span class="muted">Net PnL</span><div class="value" id="net-pnl"></div></section>
+    </div>
+    <p class="muted">KPIs reflect the selected filters. Win rate and net PnL use settled trades only.</p>
+    <section class="card">
+      <div class="controls">
+        <label>Trade type<select id="trade-type"><option value="">All types</option><option value="buy">Buy</option><option value="sell">Sell</option></select></label>
+        <label>Status<select id="trade-status"><option value="">All statuses</option><option value="open">Open</option><option value="settled">Settled</option></select></label>
+        <button id="refresh-trades" type="button">Refresh</button>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Trade ID</th><th>Type</th><th>Status</th><th>Stake</th><th>Entry rate</th><th>Exit rate</th><th>Payout</th><th>Won</th><th>Settled</th></tr></thead><tbody id="trades"></tbody></table></div>
+      <p class="muted" id="trade-empty" hidden>No trades match these filters.</p>
+    </section>
+  </div>
+</main>
+<script src="/scripts/account-pages.js"></script>
+</body>
+</html>
