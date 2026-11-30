@@ -1,8 +1,6 @@
 const crypto = require('crypto');
 const { isConfigured, sbFetch, sbRpc } = require('../lib/supabase');
 
-const USD_RATE = 129.00;
-
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   if (!isConfigured()) return res.status(503).json({ error: 'Supabase not configured' });
@@ -56,20 +54,10 @@ module.exports = async function handler(req, res) {
     }
 
     if (payload.event === 'payment.completed') {
-      if (data.status !== 'completed' || data.amount == null || !Number.isFinite(Number(data.amount))) {
-        return res.status(400).json({ error: 'Payment status or amount is invalid' });
+      if (data.status !== 'completed' || data.amount == null || !Number.isFinite(Number(data.amount)) ||
+          Number(data.amount) !== Number(tx.amount)) {
+        return res.status(400).json({ error: 'Payment status or amount does not match deposit' });
       }
-      
-      // Convert M-Pesa KES amount to USD for comparison with stored USD amount
-      const kesAmount = Number(data.amount);
-      const usdAmount = Math.round((kesAmount / USD_RATE) * 100) / 100;
-      const txUsdAmount = Number(tx.amount);
-      
-      // Allow small rounding difference (up to 0.01 USD)
-      if (Math.abs(usdAmount - txUsdAmount) > 0.01) {
-        return res.status(400).json({ error: `Payment amount USD $${usdAmount} does not match deposit USD $${txUsdAmount}` });
-      }
-      
       const result = await sbRpc('complete_makamesco_deposit', {
         p_reference: tx.reference,
         p_gateway_ref: data.mpesaReceiptNumber || null

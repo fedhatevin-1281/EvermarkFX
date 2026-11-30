@@ -709,30 +709,13 @@ body.demo-active .trade-btn-sell{background:linear-gradient(135deg,#7c3aed,#5b21
     <div class="modal-title" id="depositTitle" style="margin-bottom:14px;font-size:16px;color:#fff;text-align:center" bis_skin_checked="1">⚡ Safaricom M-Pesa STK Push</div>
 
 
-    <!-- USD amounts -->
-    <div id="amtUsd" style="display:block" bis_skin_checked="1">
-      <div class="modal-input-label" style="margin-bottom:8px" bis_skin_checked="1">Select Deposit Amount (USD)</div>
-      <div class="usd-quick-grid" bis_skin_checked="1">
-        <button class="d-chip usd-chip" onclick="selectChip(this,5)">$5</button>
-        <button class="d-chip usd-chip" onclick="selectChip(this,10)">$10</button>
-        <button class="d-chip usd-chip" onclick="selectChip(this,15)">$15</button>
-        <button class="d-chip usd-chip" onclick="selectChip(this,20)">$20</button>
-        <button class="d-chip usd-chip" onclick="selectChip(this,100)">$100</button>
-        <button class="d-chip usd-chip usd-chip-custom" id="usdChipCustom" onclick="selectCustomChip('usdCustomWrap','depAmtUsd')">Custom</button>
-      </div>
-      <div id="usdCustomWrap" class="dep-custom-wrap" style="display:none;margin-bottom:10px" bis_skin_checked="1">
-        <label class="modal-input-label">Enter USD Amount</label>
-        <input class="modal-input" type="number" id="depAmtUsd" placeholder="Min: $2.50" min="2.50" step="0.50" oninput="onCustomInput(this)" style="margin-bottom:0">
-      </div>
-      <div class="usd-preview" id="usdPreview" style="display:none;margin-bottom:10px" bis_skin_checked="1">
-        <div bis_skin_checked="1">
-          <div style="font-size:10px;color:var(--text-muted);margin-bottom:2px" bis_skin_checked="1">YOU PAY via M-Pesa</div>
-          <div class="kes-equiv" bis_skin_checked="1">KES <span id="usdKesAmount">0.00</span></div>
-        </div>
-        <div class="rate-note" bis_skin_checked="1">
-          1 USD = <strong id="usdRateDisplay" style="color:var(--text-primary)">129.00</strong> KES<br>
-          <span id="usdRateNote" style="color:var(--text-muted)">Live exchange rate</span>
-        </div>
+    <!-- KES amounts -->
+    <div id="amtKes" bis_skin_checked="1" style="display: block;">
+      <div class="modal-input-label" style="margin-bottom:8px" bis_skin_checked="1">Select Deposit Amount (KES)</div>
+      <div class="usd-quick-grid" bis_skin_checked="1"><button class="d-chip kes-chip" onclick="selectChip(this,500)">500</button><button class="d-chip kes-chip" onclick="selectChip(this,1000)">1,000</button><button class="d-chip kes-chip" onclick="selectChip(this,2500)">2,500</button><button class="d-chip kes-chip" onclick="selectChip(this,5000)">5,000</button><button class="d-chip kes-chip" onclick="selectChip(this,10000)">10,000</button><button class="d-chip kes-chip kes-chip-custom" id="kesChipCustom" onclick="selectCustomChip('kesCustomWrap','depAmtKes')">Custom</button></div>
+      <div id="kesCustomWrap" class="dep-custom-wrap" style="display:none;margin-bottom:10px" bis_skin_checked="1">
+        <label class="modal-input-label">Enter KES Amount</label>
+        <input class="modal-input" type="number" id="depAmtKes" placeholder="Min: KES 300" min="300" step="50" oninput="onCustomInput(this)" style="margin-bottom:0">
       </div>
     </div>
 
@@ -838,16 +821,16 @@ function playSound(type){
 
 // Currency Formatting Helpers - Platform trading and wallet balances are strictly in KES
 function getCurrencyCode(){
-  return 'USD';
+  return 'KES';
 }
 function getCurrencyPrefix(){
-  return 'USD $';
+  return 'KES ';
 }
 function formatCurrency(amount, includeSymbol = true){
   const num = parseFloat(amount) || 0;
   const formatted = num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   if (!includeSymbol) return formatted;
-  return `USD $${formatted}`;
+  return `KES ${formatted}`;
 }
 
 // ═══════════════════════════════════════════
@@ -1628,19 +1611,19 @@ function applyPlatformConfig(overrideCfg){
     depositCurrency = curr.toLowerCase();
   }
 
-  // Platform Trading UI, Stakes and Balances now in USD
+  // Platform Trading UI, Stakes and Balances in KES
   const headerBalIcon = document.getElementById('headerBalIcon');
-  if (headerBalIcon) headerBalIcon.textContent = '$';
+  if (headerBalIcon) headerBalIcon.textContent = 'K';
 
   const statVol = document.getElementById('stat24Volume');
-  if (statVol) statVol.textContent = 'USD 37.21K';
+  if (statVol) statVol.textContent = 'KES 4.8M';
 
   const statPay = document.getElementById('statTotalPayouts');
-  if (statPay) statPay.textContent = 'USD 251.16K';
+  if (statPay) statPay.textContent = 'KES 32.4M';
 
-  // Update Stake Controls in USD
+  // Update Stake Controls in KES
   const stakeCur = document.getElementById('stakeCurrency');
-  if (stakeCur) stakeCur.textContent = 'USD';
+  if (stakeCur) stakeCur.textContent = 'KES';
 
   const stakeInput = document.getElementById('stakeInput');
   const minS = CFG.MIN_STAKE || 10;
@@ -1676,10 +1659,10 @@ function applyPlatformConfig(overrideCfg){
   const wBal = document.getElementById('withdrawBalance');
   if (wBal) wBal.textContent = formatCurrency(balance);
   const wLabel = document.getElementById('withdrawAmtLabel');
-  if (wLabel) wLabel.textContent = 'Amount (USD)';
+  if (wLabel) wLabel.textContent = 'Amount (KES)';
   const wHint = document.getElementById('withdrawHint');
   if (wHint) {
-    const minW = CFG.MIN_WITHDRAW || 1.00;
+    const minW = CFG.MIN_WITHDRAW || 100;
     wHint.innerHTML = `<span style="color:var(--gold)">ℹ</span> Minimum withdrawal is ${formatCurrency(minW)}. Dispatched instantly to your M-Pesa number.`;
   }
 
