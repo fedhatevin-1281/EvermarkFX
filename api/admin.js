@@ -1,4 +1,5 @@
 const { isConfigured, sbFetch, sbRpc } = require('../lib/supabase');
+const makamesco = require('../lib/makamesco');
 
 module.exports = async function handler(req, res) {
   if (!isConfigured()) {
@@ -31,6 +32,7 @@ module.exports = async function handler(req, res) {
           amount: Number(t.amount || 0),
           status: t.status,
           note: t.note || '',
+          phone: t.phone || '',
           createdAt: t.created_at
         })),
         audit: (audit || []).map(a => ({
@@ -46,6 +48,101 @@ module.exports = async function handler(req, res) {
     if (req.method === 'POST') {
       const body = req.body || {};
       const { action } = body;
+
+      if (action === 'verify_withdrawal') {
+        const { txId, approve, reason, admin_email } = body;
+        const rows = await sbFetch(`transactions?id=eq.${encodeURIComponent(txId)}&limit=1`);
+        const tx = Array.isArray(rows) ? rows[0] : null;
+        if (!tx || tx.status !== 'pending_verification') return res.status(404).json({ success: false, error: 'Withdrawal request not found' });
+
+        if (approve !== false) {
+          // Approve and send via MakamescoPay
+          const newBalance = await sbRpc('adjust_user_balance', {
+            p_username: tx.username,
+            p_delta: -Number(tx.amount),
+            p_is_demo: false
+          });
+
+          try {
+            const gw = await makamesco.initiateB2CPayout({
+              phoneNumber: tx.phone,
+              amount: Number(tx.amount),
+              accountReference: tx.reference,
+              transactionDesc: `EvermarkFX Withdrawal (${tx.username})`
+            });
+            await sbFetch(`transactions?id=eq.${encodeURIComponent(txId)}`, {
+              method: 'PATCH',
+              body: {
+                status: 'completed',
+                gateway_ref: gw.transactionId || gw.reference || tx.reference,
+                verified_by: admin_email || 'admin',
+                verified_at: new Date().toISOString(),
+                note: `Verified & processed by admin - Ref: ${gw.transactionId || gw.reference || tx.reference}`,
+                updated_at: new Date().toISOString()
+              }
+            });
+            await sbFetch('admin_audit_log', {
+              method: 'POST',
+              body: {
+                action: 'Withdrawal Verified & Processed',
+                target_username: tx.username,
+                amount_or_change: `-KES ${Number(tx.amount).toFixed(2)}`,
+                note: `${tx.reference} → M-Pesa sent`
+              }
+            });
+            return res.status(200).json({ success: true, newBalance: Number(newBalance), message: 'Withdrawal processed' });
+          } catch (gwErr) {
+            // Refund and mark as failed
+            const refundedBalance = await sbRpc('adjust_user_balance', {
+              p_username: tx.username,
+              p_delta: Number(tx.amount),
+              p_is_demo: false
+            });
+            await sbFetch(`transactions?id=eq.${encodeURIComponent(txId)}`, {
+              method: 'PATCH',
+              body: {
+                status: 'failed',
+                verified_by: admin_email || 'admin',
+                verified_at: new Date().toISOString(),
+                note: `Verified but gateway failed: ${gwErr.message} (refunded)`,
+                updated_at: new Date().toISOString()
+              }
+            });
+            await sbFetch('admin_audit_log', {
+              method: 'POST',
+              body: {
+                action: 'Withdrawal Failed (Refunded)',
+                target_username: tx.username,
+                amount_or_change: `+KES ${Number(tx.amount).toFixed(2)}`,
+                note: `${tx.reference} → Gateway error: ${gwErr.message}`
+              }
+            });
+            return res.status(502).json({ success: false, error: gwErr.message, newBalance: Number(refundedBalance) });
+          }
+        } else {
+          // Reject withdrawal
+          await sbFetch(`transactions?id=eq.${encodeURIComponent(txId)}`, {
+            method: 'PATCH',
+            body: {
+              status: 'failed',
+              verified_by: admin_email || 'admin',
+              verified_at: new Date().toISOString(),
+              note: `Rejected by admin - Reason: ${reason || 'No reason provided'}`,
+              updated_at: new Date().toISOString()
+            }
+          });
+          await sbFetch('admin_audit_log', {
+            method: 'POST',
+            body: {
+              action: 'Withdrawal Rejected',
+              target_username: tx.username,
+              amount_or_change: `-KES ${Number(tx.amount).toFixed(2)} (rejected)`,
+              note: `${tx.reference} → ${reason || 'No reason'}`
+            }
+          });
+          return res.status(200).json({ success: true, message: 'Withdrawal rejected' });
+        }
+      }
 
       if (action === 'manual_adjust') {
         const { username, type, amount, reason, ref, note } = body;

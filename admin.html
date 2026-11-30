@@ -206,6 +206,7 @@ tr:last-child td{border-bottom:none}
   <!-- Navigation Tabs -->
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('finances', this)">Finances &amp; Manual Credits</button>
+    <button class="tab-btn" onclick="switchTab('withdrawals', this)">Pending Withdrawals</button>
     <button class="tab-btn" onclick="switchTab('users', this)">Users &amp; /simuted Access</button>
     <button class="tab-btn" onclick="switchTab('ledger', this)">Transaction Ledger</button>
     <button class="tab-btn" onclick="switchTab('audit', this)">Admin Audit Log</button>
@@ -703,7 +704,8 @@ async function confirmWithdrawal(txId) {
   if (!tx) return;
   if (!confirm(`Send ${fmtKES(tx.amount)} to ${tx.phone} for ${tx.username}?`)) return;
   try {
-    await postAdminApi({ action: 'send_withdrawal', txId });
+    const admin = getAdminSession();
+    await postAdminApi({ action: 'verify_withdrawal', txId, approve: true, admin_email: admin.email });
     toast(`Withdrawal sent to ${tx.phone}`);
     await loadDashboardData();
   } catch (err) {
@@ -717,7 +719,8 @@ async function rejectWithdrawal(txId) {
   const reason = prompt('Reason for rejection:');
   if (!reason) return;
   try {
-    await postAdminApi({ action: 'reject_withdrawal', txId, reason });
+    const admin = getAdminSession();
+    await postAdminApi({ action: 'verify_withdrawal', txId, approve: false, reason, admin_email: admin.email });
     toast(`Withdrawal rejected for ${tx.username}`);
     await loadDashboardData();
   } catch (err) {

@@ -1,5 +1,4 @@
 const { isConfigured, sbFetch, sbRpc } = require('../lib/supabase');
-const makamesco = require('../lib/makamesco');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
@@ -15,12 +14,17 @@ module.exports = async function handler(req, res) {
   const refNum = 'WD-' + Date.now() + '-' + Math.floor(100 + Math.random() * 900);
 
   try {
-    const newBalance = await sbRpc('adjust_user_balance', {
-      p_username: username,
-      p_delta: -kesAmount,
-      p_is_demo: false
-    });
+    // Check user balance without deducting yet
+    const userRows = await sbFetch(`users?username=ilike.${encodeURIComponent(username)}&limit=1`);
+    const user = Array.isArray(userRows) ? userRows[0] : null;
+    if (!user) return res.status(404).json({ success: false, error: 'User not found' });
 
+    const currentBalance = Number(user.real_balance || 0);
+    if (currentBalance < kesAmount) {
+      return res.status(400).json({ success: false, error: 'Insufficient balance' });
+    }
+
+    // Create withdrawal request as pending verification (no balance deduction yet)
     await sbFetch('transactions', {
       method: 'POST',
       body: {
@@ -29,50 +33,18 @@ module.exports = async function handler(req, res) {
         phone: cleanPhone,
         type: 'withdrawal',
         amount: kesAmount,
-        status: 'pending',
+        status: 'pending_verification',
         gateway: 'makamescopay',
-        note: 'MakamescoPay B2C payout requested'
+        note: 'Withdrawal request submitted - awaiting admin verification'
       }
     });
 
-    try {
-      const gw = await makamesco.initiateB2CPayout({
-        phoneNumber: cleanPhone,
-        amount: kesAmount,
-        accountReference: refNum,
-        transactionDesc: `EvermarkFX Withdrawal (${username})`
-      });
-      await sbFetch(`transactions?reference=eq.${encodeURIComponent(refNum)}`, {
-        method: 'PATCH',
-        body: {
-          status: 'pending_verification',
-          gateway_ref: gw.transactionId || gw.reference || refNum,
-          note: 'MakamescoPay B2C payout ready - awaiting admin verification',
-          updated_at: new Date().toISOString()
-        }
-      });
-      return res.status(200).json({ success: true, refNum, newBalance: Number(newBalance) });
-    } catch (gwErr) {
-      // Refund user balance if B2C payout fails immediately and mark failed in ledger
-      const refundedBalance = await sbRpc('adjust_user_balance', {
-        p_username: username,
-        p_delta: kesAmount,
-        p_is_demo: false
-      });
-      await sbFetch(`transactions?reference=eq.${encodeURIComponent(refNum)}`, {
-        method: 'PATCH',
-        body: {
-          status: 'failed',
-          note: `MakamescoPay B2C failed (balance refunded): ${gwErr.message}`,
-          updated_at: new Date().toISOString()
-        }
-      });
-      return res.status(502).json({
-        success: false,
-        error: gwErr.message,
-        newBalance: Number(refundedBalance)
-      });
-    }
+    return res.status(200).json({ 
+      success: true, 
+      refNum, 
+      message: 'Withdrawal request submitted for admin verification',
+      currentBalance 
+    });
   } catch (err) {
     return res.status(400).json({ success: false, error: err.message });
   }
