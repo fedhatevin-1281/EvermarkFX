@@ -335,9 +335,9 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg-primary);col
 /* Modals */
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:500;align-items:center;justify-content:center}
 .modal-overlay.show{display:flex}
-.modal-box{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:28px 32px;max-width:380px;width:90%;animation:modalPop .3s ease}
+.modal-box{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:28px 32px;max-width:420px;width:90%;animation:modalPop .3s ease;max-height:90vh;overflow-y:auto}
 @keyframes modalPop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
-.modal-title{font-family:'Space Grotesk';font-size:18px;font-weight:700;margin-bottom:16px;text-align:center}
+.modal-title{font-family:'Space Grotesk';font-size:18px;font-weight:700;margin-bottom:16px;text-align:center;word-break:break-word}
 .modal-input{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--text-primary);font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:600;outline:none;margin-bottom:10px}
 .modal-input:focus{border-color:var(--green)}
 .modal-input-label{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--text-muted);font-weight:600;margin-bottom:4px;display:block}
@@ -356,13 +356,14 @@ body.demo-active .trade-btn-sell{background:linear-gradient(135deg,#7c3aed,#5b21
 
 /* ═══ USD / KES DEPOSIT CHIPS ═══ */
 .usd-quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
-.usd-chip{padding:10px 8px;border-radius:8px;border:1.5px solid var(--border);background:var(--bg-card);color:var(--text-secondary);font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;text-align:center}
+@media(max-width:480px){.usd-quick-grid{gap:6px}}
+.usd-chip{padding:10px 8px;border-radius:8px;border:1.5px solid var(--border);background:var(--bg-card);color:var(--text-secondary);font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center}
 .usd-chip:hover{border-color:#4d9fff;color:#4d9fff;background:rgba(41,121,255,.07)}
 .usd-chip.selected{border-color:#2979ff;background:rgba(41,121,255,.15);color:#4d9fff;box-shadow:0 0 0 1px rgba(41,121,255,.3)}
 .usd-chip-custom{font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:600;letter-spacing:.3px;color:var(--text-muted)}
 .usd-chip-custom.selected{border-color:var(--gold);background:var(--gold-bg);color:var(--gold);box-shadow:0 0 0 1px rgba(255,193,7,.3)}
 
-.kes-chip{padding:10px 8px;border-radius:8px;border:1.5px solid var(--border);background:var(--bg-card);color:var(--text-secondary);font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;text-align:center}
+.kes-chip{padding:10px 8px;border-radius:8px;border:1.5px solid var(--border);background:var(--bg-card);color:var(--text-secondary);font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center}
 .kes-chip:hover{border-color:var(--green);color:var(--green);background:var(--green-bg)}
 .kes-chip.selected{border-color:var(--green);background:var(--green-bg);color:var(--green);box-shadow:0 0 0 1px rgba(0,200,83,.25)}
 .kes-chip-custom{font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:600;letter-spacing:.3px;color:var(--text-muted)}
@@ -458,9 +459,14 @@ body.demo-active .trade-btn-sell{background:linear-gradient(135deg,#7c3aed,#5b21
   .mobile-nav{display:block}
   .mobile-chat-toggle{bottom:calc(200px + env(safe-area-inset-bottom));right:12px;width:44px;height:44px;font-size:18px}
   .chat-sidebar.mobile-open{bottom:56px;inset:48px 0 56px 0}
-  .modal-box{padding:22px 20px;width:92%;max-width:380px;border-radius:14px}
+  .modal-box{padding:22px 20px;width:92%;max-width:380px;border-radius:14px;max-height:85vh}
   .modal-input{font-size:16px;padding:12px}
   .modal-title{font-size:17px}
+  .usd-quick-grid,.usd-quick-grid-usd{gap:6px}
+  .kes-chip,.usd-chip{font-size:12px;padding:9px 6px;min-height:40px}
+  .modal-btn{padding:12px 10px;font-size:13px}
+  .modal-input-label{font-size:9px;margin-bottom:3px}
+  .dep-custom-wrap{margin-bottom:8px!important}
 }
 
 @media(max-width:380px){
@@ -476,6 +482,22 @@ body.demo-active .trade-btn-sell{background:linear-gradient(135deg,#7c3aed,#5b21
   .quick-amt{padding:7px 2px;font-size:10px}
   .profit-val{font-size:14px}
   .trade-btn .label{font-size:14px}
+  .modal-box{padding:18px 16px;width:95%}
+  .kes-chip,.usd-chip{font-size:11px;padding:8px 4px;min-height:36px}
+  .modal-btn{padding:11px 8px;font-size:12px}
+}
+
+@media(min-width:641px) and (max-width:1024px){
+  .modal-box{padding:24px 28px;max-width:420px}
+  .usd-quick-grid{gap:7px}
+  .kes-chip,.usd-chip{font-size:13px;padding:11px 10px;min-height:48px}
+  .modal-btn{padding:12px;font-size:13px}
+}
+
+@media(min-width:1025px){
+  .modal-box{padding:28px 32px;max-width:450px}
+  .usd-quick-grid{gap:10px}
+  .kes-chip,.usd-chip{font-size:14px;padding:12px 10px;min-height:50px}
 }
 
 /* ═════════════════════════════════════════════
