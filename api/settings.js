@@ -6,7 +6,7 @@ module.exports = async function handler(req, res) {
       source: 'defaults',
       target_win_rate: 45,
       demo_win_rate: 100,
-      sim_win_rate: 80,
+      sim_win_rate: 70,
       force_outcome: 'auto',
       force_win_rate: 85,
       force_loss_rate: 85,
@@ -27,6 +27,7 @@ module.exports = async function handler(req, res) {
         body: {
           ...(body.win_rate !== undefined ? { win_rate: Number(body.win_rate) } : {}),
           ...(body.demo_win_rate !== undefined ? { demo_win_rate: Number(body.demo_win_rate) } : {}),
+          ...(body.sim_win_rate !== undefined ? { sim_win_rate: Number(body.sim_win_rate) } : {}),
           ...(body.force_outcome !== undefined ? { force_outcome: String(body.force_outcome) } : {}),
           updated_at: new Date().toISOString()
         }
@@ -47,7 +48,7 @@ module.exports = async function handler(req, res) {
       source: 'supabase',
       target_win_rate: Number(cfg.win_rate ?? 45),
       demo_win_rate: Number(cfg.demo_win_rate ?? 100),
-      sim_win_rate: Number(cfg.sim_win_rate ?? 80),
+      sim_win_rate: Number(cfg.sim_win_rate ?? 70),
       force_outcome: cfg.force_outcome || 'auto',
       force_win_rate: Number(cfg.force_win_rate ?? 85),
       force_loss_rate: Number(cfg.force_loss_rate ?? 85),

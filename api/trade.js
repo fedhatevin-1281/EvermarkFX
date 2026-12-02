@@ -26,7 +26,7 @@ module.exports = async function handler(req, res) {
           user_id: user.id,
           username: user.username,
           is_demo: isDemo,
-          is_simulated: Boolean(is_simulated),
+          is_simulated: Boolean(is_simulated) || (!isDemo && Boolean(user.sim_access)),
           trade_type: trade_type === 'sell' ? 'sell' : 'buy',
           stake: s,
           entry_rate: Number(entry_rate || 0),
@@ -37,8 +37,13 @@ module.exports = async function handler(req, res) {
     }
 
     if (action === 'settle' || action === 'resolve') {
-      const p = Number(payout || 0);
+      const existingRows = await sbFetch(`trades?trade_id=eq.${encodeURIComponent(trade_id)}&limit=1`);
+      const existingTrade = Array.isArray(existingRows) ? existingRows[0] : null;
       let newBalance = isDemo ? Number(user.demo_balance) : Number(user.real_balance);
+      if (existingTrade && existingTrade.status === 'settled') {
+        return res.status(200).json({ success: true, new_balance: Number(newBalance), already_settled: true });
+      }
+      const p = Number(payout || 0);
       if (won && p > 0) {
         newBalance = await sbRpc('adjust_user_balance', {
           p_username: user.username,

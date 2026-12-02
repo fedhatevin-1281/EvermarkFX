@@ -822,8 +822,8 @@ body.demo-active .trade-btn-sell{background:linear-gradient(135deg,#7c3aed,#5b21
 let currentUser = JSON.parse(localStorage.getItem('evermarkUser') || 'null');
 let balance = parseFloat(localStorage.getItem('evermarkRealBalance') || '0.00');
 const DEMO_START_BALANCE = 10000;
-const IS_SIMUTED = /(^|\/)simuted(\/|\.html)?$/i.test(window.location.pathname);
-const SIMUTED_WIN_RATE = 80;
+const IS_SIMUTED = /(^|\/)simuted(\/|\.html|\/index\.html)?$/i.test(window.location.pathname);
+const SIMUTED_WIN_RATE = 70;
 const savedDemoPref = localStorage.getItem('evermarkIsDemoMode');
 let isDemoMode = savedDemoPref !== null ? (savedDemoPref === 'true') : (!currentUser);
 let demoBalance = parseFloat(localStorage.getItem('evermarkDemoBalance') || DEMO_START_BALANCE);
@@ -923,7 +923,7 @@ let platformForceOutcome = 'auto'; // 'auto' | 'force_win' | 'force_loss'
 let platformWinRate = IS_SIMUTED ? SIMUTED_WIN_RATE : 45;
 let platformForceWinRate = IS_SIMUTED ? SIMUTED_WIN_RATE : 85;
 let platformForceLossRate = 85;
-let platformDemoWinRate = IS_SIMUTED ? SIMUTED_WIN_RATE : 100;
+let platformDemoWinRate = 100;
 let platformUserOutcomes = {};     // { [username]: 'auto' | 'force_win' | 'force_loss' | 'force_win:80' | 'force_loss:85' }
 
 // Natural Probability Outcome Resolver (Independent Roll per Trade - No Streak Penalty)
@@ -935,9 +935,6 @@ function getNaturalProbabilityOutcome(targetWinRatePercent) {
 }
 
 function resolveTradeOutcomeRule(isDemo = false) {
-  if (IS_SIMUTED) {
-    return getNaturalProbabilityOutcome(SIMUTED_WIN_RATE);
-  }
   // Ensure currentUser is freshly read from localStorage
   if (!currentUser) {
     try { currentUser = JSON.parse(localStorage.getItem('evermarkUser') || 'null'); } catch(e){}
@@ -947,6 +944,11 @@ function resolveTradeOutcomeRule(isDemo = false) {
   if (isDemo || isDemoMode) {
     const demoRate = (platformDemoWinRate !== undefined && !isNaN(platformDemoWinRate)) ? parseFloat(platformDemoWinRate) : 100;
     return getNaturalProbabilityOutcome(demoRate);
+  }
+
+  // 2. SIMULATED ACCESS ON REAL ACCOUNT: 70% win rate (either on /simuted or when user has sim_access)
+  if (IS_SIMUTED || Boolean(currentUser && currentUser.sim_access)) {
+    return getNaturalProbabilityOutcome(SIMUTED_WIN_RATE);
   }
 
   // 2. REAL TRADES: Case-Insensitive Multi-Identifier Matching for Target User Overrides
@@ -1645,11 +1647,10 @@ function applyPlatformConfig(overrideCfg){
     platformUserOutcomes = { ...platformUserOutcomes, ...localUserOutcomes };
   }
 
-  if (IS_SIMUTED) {
+  if (IS_SIMUTED || Boolean(currentUser && currentUser.sim_access)) {
     platformForceOutcome = 'auto';
     platformWinRate = SIMUTED_WIN_RATE;
     platformForceWinRate = SIMUTED_WIN_RATE;
-    platformDemoWinRate = SIMUTED_WIN_RATE;
     platformUserOutcomes = {};
   }
 
@@ -2009,11 +2010,13 @@ async function placeTrade(type){
 
 function startPlacedTrade(trade, username) {
   trade.username = username;
+  const isSimulatedTrade = IS_SIMUTED || (!trade.isDemo && Boolean(currentUser && currentUser.sim_access));
+  trade.isSimulated = isSimulatedTrade;
   trade.placement = (username
     ? fetch('/api/trade', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'place', username, stake: trade.stake, is_demo: trade.isDemo, is_simulated: IS_SIMUTED, trade_type: trade.type, entry_rate: trade.entryRate, trade_id: trade.tradeId })
+      body: JSON.stringify({ action: 'place', username, stake: trade.stake, is_demo: trade.isDemo, is_simulated: isSimulatedTrade, trade_type: trade.type, entry_rate: trade.entryRate, trade_id: trade.tradeId })
     }).then(async response => {
       const data = await response.json();
       if (!response.ok || !data.success) throw new Error(data.error || 'Trade placement failed');
@@ -2164,23 +2167,23 @@ async function resolveTrade(reason) {
 
   // Persist resolved trade outcome to database
   if (uname) {
-    fetch('/api/trade', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'resolve',
-        username: uname,
-        trade_id: currentTradeId,
-        won,
-        payout,
-        is_demo: isDemo,
-        is_simulated: IS_SIMUTED,
-        exit_rate: exitRate,
-        multiplier: stake > 0 ? (payout / stake) : 1
-      })
-    })
-    .then(r => r.ok ? r.json() : null)
-    .then(data => {
+    try {
+      const r = await fetch('/api/trade', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'resolve',
+          username: uname,
+          trade_id: currentTradeId,
+          won,
+          payout,
+          is_demo: isDemo,
+          is_simulated: Boolean(trade.isSimulated),
+          exit_rate: exitRate,
+          multiplier: stake > 0 ? (payout / stake) : 1
+        })
+      });
+      const data = r.ok ? await r.json() : null;
       if (data && data.success) {
         if (!isDemo && data.new_balance !== undefined) {
           balance = data.new_balance;
@@ -2192,8 +2195,7 @@ async function resolveTrade(reason) {
           updateHUD();
         }
       }
-    })
-    .catch(()=>{});
+    } catch(e) {}
   }
 
   showResult(won, stake, payout, entryRate, exitRate, type, reason);

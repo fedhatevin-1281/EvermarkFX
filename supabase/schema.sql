@@ -25,7 +25,7 @@ create table if not exists public.platform_settings (
   id int primary key default 1,
   win_rate numeric(5,2) not null default 45.00,
   demo_win_rate numeric(5,2) not null default 100.00,
-  sim_win_rate numeric(5,2) not null default 80.00,
+  sim_win_rate numeric(5,2) not null default 70.00,
   force_outcome text not null default 'auto',
   force_win_rate numeric(5,2) not null default 85.00,
   force_loss_rate numeric(5,2) not null default 85.00,

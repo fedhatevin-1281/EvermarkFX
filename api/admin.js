@@ -195,7 +195,7 @@ module.exports = async function handler(req, res) {
             action: '/simuted Access',
             target_username: username,
             amount_or_change: simAccess ? 'Granted' : 'Revoked',
-            note: '80% win-rate simulation engine'
+            note: '70% win-rate simulation engine'
           }
         });
         return res.status(200).json({ success: true });
