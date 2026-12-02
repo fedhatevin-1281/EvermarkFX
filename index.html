@@ -537,6 +537,7 @@ body.demo-active .trade-btn-sell{background:linear-gradient(135deg,#7c3aed,#5b21
   to { opacity: 1; transform: translateY(0); }
 }
 </style>
+<link rel="stylesheet" href="styles/platform-layout.css">
 <script bis_use="true" type="text/javascript" charset="utf-8" nonce="" data-dynamic-id="1a76df0a-64c2-4554-ae30-8de6339d763d" src="chrome-extension://eppiocemhmnlbhjplcgkofciiegomcon/executors/200.js"></script><script bis_use="true" type="text/javascript" charset="utf-8" nonce="" data-dynamic-id="1a76df0a-64c2-4554-ae30-8de6339d763d" src="chrome-extension://eppiocemhmnlbhjplcgkofciiegomcon/executors/101.js"></script></head>
 <body __processed_31198bbe-5083-49ec-89d1-80f51f17fb5a__="true" class="light-mode" bis_register="W3sibWFzdGVyIjp0cnVlLCJleHRlbnNpb25JZCI6ImVwcGlvY2VtaG1ubGJoanBsY2drb2ZjaWllZ29tY29uIiwiYWRibG9ja2VyU3RhdHVzIjp7IkRJU1BMQVkiOiJlbmFibGVkIiwiRkFDRUJPT0siOiJlbmFibGVkIiwiVFdJVFRFUiI6ImVuYWJsZWQiLCJSRURESVQiOiJlbmFibGVkIiwiUElOVEVSRVNUIjoiZW5hYmxlZCIsIklOU1RBR1JBTSI6ImVuYWJsZWQiLCJUSUtUT0siOiJlbmFibGVkIiwiTElOS0VESU4iOiJlbmFibGVkIiwiQ09ORklHIjoiZGlzYWJsZWQifSwidmVyc2lvbiI6IjIuMy4wIiwic2NvcmUiOjIwMzAwMH1d">
 
@@ -615,13 +616,37 @@ body.demo-active .trade-btn-sell{background:linear-gradient(135deg,#7c3aed,#5b21
 
 <!-- MAIN LAYOUT -->
 <div class="main-layout" bis_skin_checked="1">
+  <aside class="platform-sidebar" aria-label="Platform navigation">
+    <div class="platform-sidebar-heading">Workspace</div>
+    <nav class="platform-nav" aria-label="Main navigation">
+      <a class="platform-nav-item active" href="index.html" aria-current="page" title="Trade">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 19V5m0 14h18M7 15l4-4 3 2 6-7"></path></svg><span>Trade</span>
+      </a>
+      <button class="platform-nav-item" type="button" onclick="openDeposit()" title="Deposit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8m-4-4h8"></path></svg><span>Deposit</span>
+      </button>
+      <button class="platform-nav-item" type="button" onclick="openWithdraw()" title="Withdraw">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12h8"></path></svg><span>Withdraw</span>
+      </button>
+      <a class="platform-nav-item" href="transactions.html" title="Trade History">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg><span>Trade History</span>
+      </a>
+      <a class="platform-nav-item" href="profile.html" title="Profile &amp; Wallet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0116 0"></path></svg><span>Profile &amp; Wallet</span>
+      </a>
+      <div class="platform-nav-divider"></div>
+      <button class="platform-nav-item" type="button" onclick="toggleMobileChat()" aria-controls="chatSidebar" aria-expanded="false" title="Live Activity">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11a8 8 0 01-8 8H8l-4 3v-4a8 8 0 1117-7z"></path></svg><span>Live Activity</span>
+      </button>
+    </nav>
+  </aside>
   <!-- CHAT SIDEBAR -->
   <div class="chat-sidebar" id="chatSidebar" bis_skin_checked="1">
     <div class="chat-header" bis_skin_checked="1">
       <div class="live-dot" bis_skin_checked="1"></div>
       <span class="chat-header-title">Live Activity</span>
       <span class="online-count" id="chatOnline">1,284 online</span>
-      <button onclick="closeMobileChat()" style="display:none;margin-left:8px;background:transparent;border:1px solid var(--border);color:var(--text-secondary);border-radius:4px;padding:2px 8px;cursor:pointer;font-size:11px" class="mobile-chat-close">✕</button>
+      <button onclick="closeMobileChat()" aria-label="Close Live Activity" style="display:none;margin-left:8px;background:transparent;border:1px solid var(--border);color:var(--text-secondary);border-radius:4px;padding:2px 8px;cursor:pointer;font-size:11px" class="mobile-chat-close">✕</button>
     </div>
     <div class="chat-messages" id="chatMessages" bis_skin_checked="1"><div class="chat-msg win" bis_skin_checked="1">System: CONGRATULATIONS @Trader101 on withdrawal of 195.00 KES 🎉🎉</div><div class="chat-msg win" bis_skin_checked="1">System: CONGRATULATIONS @AlphaWave on withdrawal of 250.00 KES 🎉🎉</div><div class="chat-msg win" bis_skin_checked="1">System: CONGRATULATIONS @PeakRider on withdrawal of 345.00 KES 🎉🎉</div><div class="chat-msg win" bis_skin_checked="1">System: CONGRATULATIONS @DeltaFX on withdrawal of 200.00 KES 🎉🎉</div><div class="chat-msg win" bis_skin_checked="1">System: CONGRATULATIONS @SwiftTrade on withdrawal of 345.00 KES 🎉🎉</div><div class="chat-msg win" bis_skin_checked="1">System: CONGRATULATIONS @Nova77 on withdrawal of 100.00 KES 🎉🎉</div><div class="chat-msg win" bis_skin_checked="1">System: CONGRATULATIONS @Apex99 on withdrawal of 345.00 KES 🎉🎉</div><div class="chat-msg win" bis_skin_checked="1">System: CONGRATULATIONS @Vortex09 on withdrawal of 395.00 KES 🎉🎉</div><div class="chat-msg win" bis_skin_checked="1">System: CONGRATULATIONS @Zenith40 on withdrawal of 124.00 KES 🎉🎉</div><div class="chat-msg win" bis_skin_checked="1">System: CONGRATULATIONS @Pulse88 on withdrawal of 2000.00 KES 🎉🎉</div><div class="chat-msg bonus" bis_skin_checked="1">Orbit25: evermarkFX bonus of 10.00 KES received! 🎁</div><div class="chat-msg win" bis_skin_checked="1">System: CONGRATULATIONS @Nexus18 on withdrawal of 1500.00 KES 🎉🎉</div><div class="chat-msg win" bis_skin_checked="1">System: CONGRATULATIONS @Solace28 on withdrawal of 100.00 KES 🎉🎉</div><div class="chat-msg user" bis_skin_checked="1"><span class="name">Echo42:</span> Trade smart with the wave 📈</div><div class="chat-msg win" bis_skin_checked="1">System: CONGRATULATIONS @Flemzy11 on earning KES 1,800.00 on evermarkFX 🎉🎉</div><div class="chat-msg win" bis_skin_checked="1">System: CONGRATULATIONS @Matrix33 on withdrawal of 300.00 KES 🎉🎉</div><div class="chat-msg win" bis_skin_checked="1">System: CONGRATULATIONS @Flemzy11 on earning KES 1,800.00 on evermarkFX 🎉🎉</div><div class="chat-msg win" bis_skin_checked="1">System: CONGRATULATIONS @Apex99 on withdrawal of 195.00 KES 🎉🎉</div><div class="chat-msg win" bis_skin_checked="1">System: CONGRATULATIONS @Apex99 on withdrawal of 1200.00 KES 🎉🎉</div><div class="chat-msg win" bis_skin_checked="1">System: CONGRATULATIONS @Trader101 on withdrawal of 1200.00 KES 🎉🎉</div><div class="chat-msg user" bis_skin_checked="1"><span class="name">Horizon56:</span> evermarkFX is flying 🚀</div><div class="chat-msg win" bis_skin_checked="1">System: CONGRATULATIONS @Cipher30 on withdrawal of 500.00 KES 🎉🎉</div><div class="chat-msg bonus" bis_skin_checked="1">Kinetix: Bonus of 10.00 KES has been credited 🎁</div><div class="chat-msg user" bis_skin_checked="1"><span class="name">Flux81:</span> Fastest instant withdrawals!</div><div class="chat-msg win" bis_skin_checked="1">System: CONGRATULATIONS @Apex99 on withdrawal of 2000.00 KES 🎉🎉</div><div class="chat-msg bonus" bis_skin_checked="1">Solace28: Bonus of 10.00 KES has been credited 🎁</div><div class="chat-msg win" bis_skin_checked="1">System: CONGRATULATIONS @Vanguard on withdrawal of 150.00 KES 🎉🎉</div><div class="chat-msg user" bis_skin_checked="1"><span class="name">Vertex72:</span> Fastest instant withdrawals!</div><div class="chat-msg win" bis_skin_checked="1">System: CONGRATULATIONS @Vortex09 on withdrawal of 700.00 KES 🎉🎉</div><div class="chat-msg bonus" bis_skin_checked="1">Momentum44: Bonus of 10.00 KES has been credited 🎁</div><div class="chat-msg win" bis_skin_checked="1">System: CONGRATULATIONS @Quantum19 on withdrawal of 500.00 KES 🎉🎉</div><div class="chat-msg bonus" bis_skin_checked="1">Nova77: Bonus of 10.00 KES has been credited 🎁</div><div class="chat-msg win" bis_skin_checked="1">System: CONGRATULATIONS @Pulse88 on withdrawal of 345.00 KES 🎉🎉</div><div class="chat-msg user" bis_skin_checked="1"><span class="name">Orbit25:</span> evermarkFX is flying 🚀</div><div class="chat-msg win" bis_skin_checked="1">System: CONGRATULATIONS @PeakRider on withdrawal of 650.00 KES 🎉🎉</div><div class="chat-msg win" bis_skin_checked="1">System: CONGRATULATIONS @Vertex72 on withdrawal of 500.00 KES 🎉🎉</div><div class="chat-msg user" bis_skin_checked="1"><span class="name">Apex99:</span> Green spike incoming!</div><div class="chat-msg win" bis_skin_checked="1">System: CONGRATULATIONS @PeakRider on withdrawal of 159.00 KES 🎉🎉</div><div class="chat-msg user" bis_skin_checked="1"><span class="name">Trader101:</span> Fastest instant withdrawals!</div><div class="chat-msg win" bis_skin_checked="1">System: CONGRATULATIONS @Signal84 on withdrawal of 700.00 KES 🎉🎉</div><div class="chat-msg user" bis_skin_checked="1"><span class="name">Vector12:</span> Trade smart with the wave 📈</div><div class="chat-msg win" bis_skin_checked="1">System: CONGRATULATIONS @Momentum44 on withdrawal of 300.00 KES 🎉🎉</div></div>
     <div class="chat-input-area" bis_skin_checked="1">
@@ -695,7 +720,7 @@ body.demo-active .trade-btn-sell{background:linear-gradient(135deg,#7c3aed,#5b21
 </div>
 
 <!-- Mobile Chat FAB -->
-<button class="mobile-chat-toggle" onclick="toggleMobileChat()" aria-label="Open Chat">💬</button>
+<button class="mobile-chat-toggle" onclick="toggleMobileChat()" aria-label="Open Live Activity" aria-controls="chatSidebar" aria-expanded="false">💬</button>
 
 <!-- Mobile Navigation Bar -->
 <div class="mobile-nav" bis_skin_checked="1">
@@ -2768,11 +2793,14 @@ setInterval(()=>{
 function toggleMobileChat(){
   const s=document.getElementById('chatSidebar'),c=s.querySelector('.mobile-chat-close');
   s.classList.toggle('mobile-open');
-  c.style.display=s.classList.contains('mobile-open')?'inline-block':'none';
+  const isOpen=s.classList.contains('mobile-open');
+  c.style.display=isOpen?'inline-block':'none';
+  document.querySelectorAll('[aria-controls="chatSidebar"]').forEach(button=>button.setAttribute('aria-expanded',String(isOpen)));
 }
 function closeMobileChat(){
   document.getElementById('chatSidebar').classList.remove('mobile-open');
   document.getElementById('chatSidebar').querySelector('.mobile-chat-close').style.display='none';
+  document.querySelectorAll('[aria-controls="chatSidebar"]').forEach(button=>button.setAttribute('aria-expanded','false'));
 }
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;95ebf39817bd431da731987e7361b396&quot;,&quot;r&quot;:1,&quot;spa&quot;:2}" crossorigin="anonymous"></script>
