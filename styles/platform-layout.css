@@ -73,6 +73,13 @@
   z-index: 300;
 }
 
+@media (min-width: 641px) {
+  body { display: flex; flex-direction: column; }
+  .header, .licence-strip { flex-shrink: 0; }
+  .main-layout { position: relative; flex: 1 0 500px; height: auto; }
+  .licence-strip { position: static; }
+  .chat-sidebar.mobile-open { position: absolute; inset: 0 0 0 auto; }
+}
 @media (min-width: 641px) and (max-width: 900px) {
   .platform-sidebar { width: 68px; flex-basis: 68px; padding: 18px 8px; }
   .platform-sidebar-heading, .platform-nav-item span { display: none; }

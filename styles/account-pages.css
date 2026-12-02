@@ -1,4 +1,4 @@
-:root{color-scheme:dark;--bg:#0a0e17;--panel:#131b2a;--border:#253550;--text:#e8edf5;--muted:#9baac0;--accent:#00c853;--danger:#ff6478}
+:root{color-scheme:dark;--bg:#0b1220;--panel:#172438;--border:#283b50;--text:#e6edf5;--muted:#94a3b8;--accent:#00c853;--danger:#ff6478}
 body.light-mode{color-scheme:light;--bg:#f0f2f5;--panel:#fff;--border:#d8dce6;--text:#1a1d26;--muted:#526079;--accent:#008e3b;--danger:#bb1737}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:14px 'Plus Jakarta Sans',sans-serif}
