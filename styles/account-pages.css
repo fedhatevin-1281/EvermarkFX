@@ -5,6 +5,8 @@ body{margin:0;background:var(--bg);color:var(--text);font:14px 'Plus Jakarta San
 a{color:var(--accent)}
 header{border-bottom:1px solid var(--border);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 header a{text-decoration:none;font-weight:700}
+.account-brand{display:inline-flex;align-items:center;gap:8px}
+.account-brand img{display:block;flex-shrink:0}
 nav{display:flex;gap:18px;flex-wrap:wrap}
 main{max-width:1200px;margin:auto;padding:28px 20px 60px}
 h1,h2{font-family:'Space Grotesk',sans-serif}

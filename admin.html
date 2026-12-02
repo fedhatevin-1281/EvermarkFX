@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="/images/evermark-mark.svg">
 <title>EvermarkFX — Admin Portal</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;family=Dancing+Script:wght@700&amp;display=swap" rel="stylesheet">
 <style>
@@ -29,7 +30,7 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg-primary);col
 /* Login Screen */
 .login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
 .login-box{background:var(--bg-secondary);border:1px solid var(--border);border-radius:16px;padding:36px;width:100%;max-width:400px;text-align:center}
-.login-box .logo-icon{width:48px;height:48px;background:linear-gradient(135deg,#00c853,#00e676,#2979ff);border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:28px;color:#000;font-family:'Dancing Script',cursive;box-shadow:0 0 20px rgba(0,200,83,.35);margin-bottom:16px}
+.login-box .logo-icon{width:48px;height:48px;display:inline-block;margin-bottom:16px}
 .login-box h1{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;margin-bottom:6px}
 .login-box p{font-size:13px;color:var(--text-secondary);margin-bottom:24px}
 .login-error{background:var(--red-bg);color:var(--red);border:1px solid rgba(255,23,68,.3);border-radius:8px;padding:10px;font-size:12px;font-weight:600;margin-bottom:16px;display:none}
@@ -38,7 +39,7 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg-primary);col
 /* Header */
 .header{height:56px;background:var(--bg-secondary);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 18px;gap:12px;position:sticky;top:0;z-index:50}
 .logo-area{display:flex;align-items:center;gap:8px;text-decoration:none;flex-shrink:0}
-.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,#00c853,#00e676,#2979ff);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px;color:#000;font-family:'Dancing Script',cursive;box-shadow:0 0 12px rgba(0,200,83,.35)}
+.logo-icon{width:32px;height:32px;display:block;flex-shrink:0}
 .logo-text{font-family:'Dancing Script',cursive;font-weight:700;font-size:21px;color:#fff;letter-spacing:.2px;line-height:1;white-space:nowrap}
 body.light-mode .logo-text{color:#0f172a}
 .logo-text span{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;color:var(--green);letter-spacing:.5px;margin-left:2px}
@@ -125,7 +126,7 @@ tr:last-child td{border-bottom:none}
 <!-- ===== LOGIN SCREEN ===== -->
 <div id="loginScreen" class="login-screen">
   <div class="login-box">
-    <div class="logo-icon">E</div>
+    <img class="logo-icon" src="/images/evermark-mark.svg" alt="" width="48" height="48">
     <h1>EvermarkFX Admin</h1>
     <p>Enter your authorized admin email to access the portal</p>
     <div class="login-error" id="loginError"></div>
@@ -150,7 +151,7 @@ tr:last-child td{border-bottom:none}
 <header class="header">
   <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
     <a href="/index.html" class="logo-area">
-      <div class="logo-icon">E</div>
+      <img class="logo-icon" src="/images/evermark-mark.svg" alt="" width="32" height="32">
       <div class="logo-text">Evermark<span>FX</span></div>
     </a>
     <span class="admin-badge">Admin Portal</span>
