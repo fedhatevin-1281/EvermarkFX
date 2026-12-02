@@ -29,6 +29,8 @@ module.exports = async function handler(req, res) {
           ...(body.demo_win_rate !== undefined ? { demo_win_rate: Number(body.demo_win_rate) } : {}),
           ...(body.sim_win_rate !== undefined ? { sim_win_rate: Number(body.sim_win_rate) } : {}),
           ...(body.force_outcome !== undefined ? { force_outcome: String(body.force_outcome) } : {}),
+          ...(body.force_win_rate !== undefined ? { force_win_rate: Number(body.force_win_rate) } : {}),
+          ...(body.force_loss_rate !== undefined ? { force_loss_rate: Number(body.force_loss_rate) } : {}),
           updated_at: new Date().toISOString()
         }
       });

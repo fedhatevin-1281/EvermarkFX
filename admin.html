@@ -202,6 +202,11 @@ tr:last-child td{border-bottom:none}
       <div class="kpi-val" style="color:var(--blue)" id="kpiSimUsers">0</div>
       <div class="kpi-sub">Simulation engine @ 70% win rate</div>
     </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Global Real Outcome</div>
+      <div class="kpi-val" id="kpiGlobalOutcome">Auto (45%)</div>
+      <div class="kpi-sub" id="kpiUserOverridesCount">0 per-user overrides active</div>
+    </div>
   </section>
 
   <!-- Navigation Tabs -->
@@ -209,6 +214,7 @@ tr:last-child td{border-bottom:none}
     <button class="tab-btn active" onclick="switchTab('finances', this)">Finances &amp; Manual Credits</button>
     <button class="tab-btn" onclick="switchTab('withdrawals', this)">Pending Withdrawals</button>
     <button class="tab-btn" onclick="switchTab('users', this)">Users &amp; /simuted Access</button>
+    <button class="tab-btn" onclick="switchTab('outcomes', this)">Trade Outcomes</button>
     <button class="tab-btn" onclick="switchTab('ledger', this)">Transaction Ledger</button>
     <button class="tab-btn" onclick="switchTab('audit', this)">Admin Audit Log</button>
   </div>
@@ -367,11 +373,129 @@ tr:last-child td{border-bottom:none}
               <th>Real Balance</th>
               <th>Demo Balance</th>
               <th>/simuted Access</th>
+              <th>Real Outcome</th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody id="usersTableBody"></tbody>
         </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB: TRADE OUTCOMES -->
+  <section id="tab-outcomes" class="tab-panel">
+    <div class="grid-2">
+      <!-- Global Platform Outcome Settings -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Global Real-Account Outcome Controls</div>
+            <div class="card-sub">Configure <code>platform_settings</code> overrides for standard real-account trades</div>
+          </div>
+          <span class="pill pill-muted" id="globalOutcomeBadge">auto</span>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+          <button type="button" class="btn btn-sm" onclick="applyOutcomePreset('auto')">Auto (45% Win)</button>
+          <button type="button" class="btn btn-sm btn-green" onclick="applyOutcomePreset('force_win')">Force Win (85% Win)</button>
+          <button type="button" class="btn btn-sm btn-red" onclick="applyOutcomePreset('force_loss')">Force Loss (15% Win)</button>
+        </div>
+
+        <form id="outcomeSettingsForm" onsubmit="submitOutcomeSettings(event)">
+          <div class="field">
+            <label for="cfgForceOutcome">Global Mode (<code>force_outcome</code>)</label>
+            <select class="select" id="cfgForceOutcome" onchange="updateOutcomeSettingsPreview()">
+              <option value="auto">auto — Use Auto Target Win Rate</option>
+              <option value="force_win">force_win — Force Win Rate (Default 85% Win)</option>
+              <option value="force_loss">force_loss — Force Loss Rate (Default 85% Loss = 15% Win)</option>
+            </select>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="cfgWinRate">Auto Win Rate % (<code>win_rate</code>)</label>
+              <input class="input mono" id="cfgWinRate" type="number" min="0" max="100" step="0.01" value="45" oninput="updateOutcomeSettingsPreview()">
+            </div>
+            <div class="field">
+              <label for="cfgDemoWinRate">Demo Win Rate % (<code>demo_win_rate</code>)</label>
+              <input class="input mono" id="cfgDemoWinRate" type="number" min="0" max="100" step="0.01" value="100" oninput="updateOutcomeSettingsPreview()">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="cfgForceWinRate">Force Win Rate % (<code>force_win_rate</code>)</label>
+              <input class="input mono" id="cfgForceWinRate" type="number" min="0" max="100" step="0.01" value="85" oninput="updateOutcomeSettingsPreview()">
+            </div>
+            <div class="field">
+              <label for="cfgForceLossRate">Force Loss Rate % (<code>force_loss_rate</code>)</label>
+              <input class="input mono" id="cfgForceLossRate" type="number" min="0" max="100" step="0.01" value="85" oninput="updateOutcomeSettingsPreview()">
+              <div class="card-sub" id="forceLossWinHint" style="font-size:11px">Effective win rate when active: 15%</div>
+            </div>
+          </div>
+
+          <div id="globalOutcomeSummary" style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--text-secondary);margin-bottom:12px"></div>
+          <button type="submit" class="btn btn-green" style="width:100%;justify-content:center">Save Global Outcome Controls</button>
+        </form>
+      </div>
+
+      <!-- Per-User Outcome Overrides -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Per-User Outcome Overrides (<code>user_outcomes</code>)</div>
+            <div class="card-sub">Override real-account win rate for a specific user (username, phone, email, or user ID)</div>
+          </div>
+        </div>
+
+        <form id="userOutcomeForm" onsubmit="submitUserOutcome(event)" style="margin-bottom:16px">
+          <div class="form-grid">
+            <div class="field">
+              <label for="uoUserPicker">Pick Registered Trader</label>
+              <select class="select" id="uoUserPicker" onchange="pickOutcomeUser(this.value)">
+                <option value="">-- Select trader or type identifier --</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="uoIdentifier">Target Identifier (<code>identifier</code>)</label>
+              <input class="input" id="uoIdentifier" type="text" placeholder="Username, phone, email, or ID" required oninput="updateUserOutcomePreview()">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="uoMode">Rule Mode</label>
+              <select class="select" id="uoMode" onchange="updateUserOutcomePreview()">
+                <option value="force_win">force_win (Default: global force_win_rate)</option>
+                <option value="force_loss">force_loss (Default: global force_loss_rate)</option>
+                <option value="auto">auto (Clear override / use global)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="uoCustomRate">Custom Rate % (Optional)</label>
+              <input class="input mono" id="uoCustomRate" type="number" min="0" max="100" step="0.01" placeholder="Leave blank for default (85%)" oninput="updateUserOutcomePreview()">
+            </div>
+          </div>
+
+          <div id="userOutcomePreview" style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:12px;color:var(--text-secondary);margin-bottom:10px"></div>
+          <button type="submit" class="btn btn-blue" style="width:100%;justify-content:center">Save User Outcome Override</button>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Identifier</th>
+                <th>Saved Rule</th>
+                <th>Effective Real Win Rate</th>
+                <th>Updated</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="userOutcomesBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </section>
@@ -526,6 +650,15 @@ function showDashboard(admin) {
 let adminUsers = [];
 let adminLedger = [];
 let adminAudit = [];
+let adminSettings = {
+  forceOutcome: 'auto',
+  winRate: 45,
+  forceWinRate: 85,
+  forceLossRate: 85,
+  demoWinRate: 100,
+  simWinRate: 70
+};
+let adminUserOutcomes = [];
 
 function setDbStatus(connected) {
   const pill = document.getElementById('dbStatusPill');
@@ -564,6 +697,8 @@ async function loadDashboardData() {
     adminUsers = data.users || [];
     adminLedger = data.ledger || [];
     adminAudit = data.audit || [];
+    adminSettings = { ...adminSettings, ...(data.settings || {}) };
+    adminUserOutcomes = data.userOutcomes || [];
     renderAll();
 
     document.getElementById('loadingOverlay').style.display = 'none';
@@ -627,6 +762,7 @@ function renderAll() {
   renderSuccessfulDeposits();
   renderWithdrawalQueue();
   renderUsers();
+  renderOutcomes();
   renderLedger();
   renderAudit();
 }
@@ -661,6 +797,25 @@ function renderKPIs() {
   document.getElementById('kpiNetFlow').textContent = `Net inflow: ${fmtKES(deposits - withdrawals)}`;
   document.getElementById('kpiFailedCount').textContent = failed;
   document.getElementById('kpiSimUsers').textContent = simCount;
+
+  const mode = adminSettings.forceOutcome || 'auto';
+  const kpiOutcome = document.getElementById('kpiGlobalOutcome');
+  if (kpiOutcome) {
+    if (mode === 'force_win') {
+      kpiOutcome.textContent = `Force Win (${Number(adminSettings.forceWinRate ?? 85)}%)`;
+      kpiOutcome.style.color = 'var(--green)';
+    } else if (mode === 'force_loss') {
+      const winPct = Math.max(0, 100 - Number(adminSettings.forceLossRate ?? 85));
+      kpiOutcome.textContent = `Force Loss (${winPct}% win)`;
+      kpiOutcome.style.color = 'var(--red)';
+    } else {
+      kpiOutcome.textContent = `Auto (${Number(adminSettings.winRate ?? 45)}%)`;
+      kpiOutcome.style.color = 'var(--text-primary)';
+    }
+  }
+  const activeOverrides = adminUserOutcomes.filter(o => o.rule && o.rule !== 'auto').length;
+  const kpiOv = document.getElementById('kpiUserOverridesCount');
+  if (kpiOv) kpiOv.textContent = `${activeOverrides} per-user override${activeOverrides === 1 ? '' : 's'} active`;
 }
 
 function renderUserSelect() {
@@ -822,6 +977,39 @@ async function submitManualAdjustment(e) {
   }
 }
 
+function describeOutcomeRule(rawRule) {
+  const rule = String(rawRule || 'auto').trim();
+  if (!rule || rule === 'auto') {
+    return { mode: 'auto', customRate: null, winPct: Number(adminSettings.winRate ?? 45), label: `Auto (${Number(adminSettings.winRate ?? 45)}%)` };
+  }
+  const [mode, rateStr] = rule.split(':');
+  const parsed = rateStr !== undefined && rateStr !== '' ? parseFloat(rateStr) : NaN;
+  const hasCustom = !isNaN(parsed);
+  if (mode === 'force_win') {
+    const winPct = hasCustom ? parsed : Number(adminSettings.forceWinRate ?? 85);
+    return { mode, customRate: hasCustom ? parsed : null, winPct, label: `Force Win (${winPct}% win)` };
+  }
+  if (mode === 'force_loss') {
+    const lossPct = hasCustom ? parsed : Number(adminSettings.forceLossRate ?? 85);
+    const winPct = Math.max(0, 100 - lossPct);
+    return { mode, customRate: hasCustom ? parsed : null, winPct, label: `Force Loss (${lossPct}% loss = ${winPct}% win)` };
+  }
+  const winPct = hasCustom ? parsed : Number(adminSettings.winRate ?? 45);
+  return { mode: 'auto', customRate: hasCustom ? parsed : null, winPct, label: `Auto (${winPct}%)` };
+}
+
+function findUserOutcome(user) {
+  const keys = [user.username, user.email, user.phone, user.id ? String(user.id) : null]
+    .filter(Boolean).map(k => String(k).trim().toLowerCase());
+  const userPhone9 = (user.phone || '').replace(/\D/g, '').slice(-9);
+  return adminUserOutcomes.find(o => {
+    if (!o.rule || o.rule === 'auto') return false;
+    const clean = String(o.identifier || '').trim().toLowerCase();
+    const targetPhone9 = String(o.identifier || '').replace(/\D/g, '').slice(-9);
+    return keys.includes(clean) || (userPhone9.length >= 8 && targetPhone9 === userPhone9);
+  }) || null;
+}
+
 function renderUsers() {
   const q = (document.getElementById('userSearch').value || '').trim().toLowerCase();
   const filtered = adminUsers.filter(u =>
@@ -829,26 +1017,227 @@ function renderUsers() {
   );
   const tbody = document.getElementById('usersTableBody');
   if (!filtered.length) {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px">No traders found</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:20px">No traders found</td></tr>';
     return;
   }
-  tbody.innerHTML = filtered.map(u => `
+  tbody.innerHTML = filtered.map(u => {
+    const ov = findUserOutcome(u);
+    let outcomeBadge = '<span class="pill pill-muted">Global</span>';
+    if (ov) {
+      const info = describeOutcomeRule(ov.rule);
+      const cls = info.mode === 'force_win' ? 'pill-green' : info.mode === 'force_loss' ? 'pill-red' : 'pill-muted';
+      outcomeBadge = `<span class="pill ${cls}" title="Rule: ${esc(ov.rule)}">${esc(ov.rule)} (${info.winPct}% win)</span>`;
+    }
+    return `
     <tr>
       <td><strong>${esc(u.username)}</strong><div style="font-size:10px;color:var(--text-muted)">${esc(u.id)}</div></td>
       <td><div>${esc(u.phone || '—')}</div><div style="font-size:11px;color:var(--text-secondary)">${esc(u.email || '—')}</div></td>
       <td class="mono" style="color:var(--green)">${fmtKES(u.realBalance)}</td>
       <td class="mono">${fmtKES(u.demoBalance)}</td>
       <td>${u.simAccess ? '<span class="pill pill-blue">Granted (/simuted)</span>' : '<span class="pill pill-muted">Standard</span>'}</td>
+      <td>${outcomeBadge}</td>
       <td>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <button class="btn btn-sm ${u.simAccess ? 'btn-red' : 'btn-blue'}" onclick="toggleSimAccess('${esc(u.id)}')">
             ${u.simAccess ? 'Revoke /simuted' : 'Grant /simuted'}
           </button>
+          <button class="btn btn-sm" onclick="prefillUserOutcome('${esc(u.username)}')">Outcome</button>
           <button class="btn btn-sm" onclick="prefillCredit('${esc(u.id)}')">+ Funds</button>
         </div>
       </td>
     </tr>
-  `).join('');
+  `;
+  }).join('');
+}
+
+function renderOutcomes() {
+  const modeEl = document.getElementById('cfgForceOutcome');
+  if (!modeEl) return;
+  modeEl.value = adminSettings.forceOutcome || 'auto';
+  document.getElementById('cfgWinRate').value = adminSettings.winRate ?? 45;
+  document.getElementById('cfgForceWinRate').value = adminSettings.forceWinRate ?? 85;
+  document.getElementById('cfgForceLossRate').value = adminSettings.forceLossRate ?? 85;
+  document.getElementById('cfgDemoWinRate').value = adminSettings.demoWinRate ?? 100;
+  updateOutcomeSettingsPreview();
+
+  const picker = document.getElementById('uoUserPicker');
+  if (picker) {
+    const prev = picker.value;
+    picker.innerHTML = '<option value="">-- Select trader or type identifier --</option>' + adminUsers.map(u =>
+      `<option value="${esc(u.username)}">${esc(u.username)}${u.phone ? ' (' + esc(u.phone) + ')' : ''}</option>`
+    ).join('');
+    if (prev && adminUsers.some(u => u.username === prev)) picker.value = prev;
+  }
+  updateUserOutcomePreview();
+
+  const tbody = document.getElementById('userOutcomesBody');
+  const active = adminUserOutcomes.filter(o => o.rule && o.rule !== 'auto');
+  if (!active.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px">No per-user outcome overrides set</td></tr>';
+    return;
+  }
+  tbody.innerHTML = active.map(o => {
+    const info = describeOutcomeRule(o.rule);
+    const pillCls = info.mode === 'force_win' ? 'pill-green' : info.mode === 'force_loss' ? 'pill-red' : 'pill-muted';
+    return `
+      <tr>
+        <td><strong>${esc(o.identifier)}</strong></td>
+        <td><span class="pill ${pillCls} mono">${esc(o.rule)}</span></td>
+        <td class="mono">${info.winPct}% win</td>
+        <td style="color:var(--text-secondary);white-space:nowrap">${o.updatedAt ? new Date(o.updatedAt).toLocaleString() : '—'}</td>
+        <td>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-sm" onclick="editUserOutcome('${esc(o.identifier)}','${esc(o.rule)}')">Edit</button>
+            <button class="btn btn-sm btn-green" onclick="quickUserOutcome('${esc(o.identifier)}','force_win')">Force Win</button>
+            <button class="btn btn-sm btn-red" onclick="quickUserOutcome('${esc(o.identifier)}','force_loss')">Force Loss</button>
+            <button class="btn btn-sm" onclick="quickUserOutcome('${esc(o.identifier)}','auto')">Reset</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function updateOutcomeSettingsPreview() {
+  const mode = document.getElementById('cfgForceOutcome').value;
+  const winRate = parseFloat(document.getElementById('cfgWinRate').value);
+  const forceWinRate = parseFloat(document.getElementById('cfgForceWinRate').value);
+  const forceLossRate = parseFloat(document.getElementById('cfgForceLossRate').value);
+  const demoWinRate = parseFloat(document.getElementById('cfgDemoWinRate').value);
+  const lossWin = Math.max(0, 100 - (isNaN(forceLossRate) ? 85 : forceLossRate));
+
+  const hint = document.getElementById('forceLossWinHint');
+  if (hint) hint.textContent = `Effective win rate when active: ${lossWin}%`;
+
+  const badge = document.getElementById('globalOutcomeBadge');
+  if (badge) {
+    badge.textContent = mode;
+    badge.className = 'pill ' + (mode === 'force_win' ? 'pill-green' : mode === 'force_loss' ? 'pill-red' : 'pill-muted');
+  }
+
+  const sum = document.getElementById('globalOutcomeSummary');
+  if (sum) {
+    let activeDesc = '';
+    if (mode === 'force_win') {
+      activeDesc = `Real accounts (without per-user override or sim_access) win at <strong>${isNaN(forceWinRate) ? 85 : forceWinRate}%</strong>.`;
+    } else if (mode === 'force_loss') {
+      activeDesc = `Real accounts lose at <strong>${isNaN(forceLossRate) ? 85 : forceLossRate}%</strong> (<strong>${lossWin}%</strong> effective win rate).`;
+    } else {
+      activeDesc = `Real accounts use Auto Target Win Rate: <strong>${isNaN(winRate) ? 45 : winRate}%</strong>.`;
+    }
+    sum.innerHTML = `${activeDesc} Demo accounts: <strong>${isNaN(demoWinRate) ? 100 : demoWinRate}%</strong>.`;
+  }
+}
+
+function applyOutcomePreset(mode) {
+  document.getElementById('cfgForceOutcome').value = mode;
+  if (mode === 'auto' && !document.getElementById('cfgWinRate').value) document.getElementById('cfgWinRate').value = 45;
+  if (mode === 'force_win' && !document.getElementById('cfgForceWinRate').value) document.getElementById('cfgForceWinRate').value = 85;
+  if (mode === 'force_loss' && !document.getElementById('cfgForceLossRate').value) document.getElementById('cfgForceLossRate').value = 85;
+  updateOutcomeSettingsPreview();
+}
+
+async function submitOutcomeSettings(e) {
+  e.preventDefault();
+  try {
+    const payload = {
+      action: 'update_outcome_settings',
+      forceOutcome: document.getElementById('cfgForceOutcome').value,
+      winRate: parseFloat(document.getElementById('cfgWinRate').value),
+      forceWinRate: parseFloat(document.getElementById('cfgForceWinRate').value),
+      forceLossRate: parseFloat(document.getElementById('cfgForceLossRate').value),
+      demoWinRate: parseFloat(document.getElementById('cfgDemoWinRate').value)
+    };
+    await postAdminApi(payload);
+    toast(`Saved global outcome controls (${payload.forceOutcome})`);
+    await loadDashboardData();
+  } catch (err) {
+    toast(err.message, 'err');
+  }
+}
+
+function pickOutcomeUser(username) {
+  if (username) {
+    document.getElementById('uoIdentifier').value = username;
+    const existing = adminUserOutcomes.find(o => String(o.identifier || '').toLowerCase() === username.toLowerCase());
+    if (existing) {
+      const info = describeOutcomeRule(existing.rule);
+      document.getElementById('uoMode').value = info.mode;
+      document.getElementById('uoCustomRate').value = info.customRate !== null ? info.customRate : '';
+    }
+    updateUserOutcomePreview();
+  }
+}
+
+function editUserOutcome(identifier, rule) {
+  const info = describeOutcomeRule(rule);
+  document.getElementById('uoIdentifier').value = identifier;
+  document.getElementById('uoMode').value = info.mode;
+  document.getElementById('uoCustomRate').value = info.customRate !== null ? info.customRate : '';
+  const picker = document.getElementById('uoUserPicker');
+  if (picker) {
+    const match = adminUsers.find(u => u.username.toLowerCase() === String(identifier).toLowerCase());
+    picker.value = match ? match.username : '';
+  }
+  updateUserOutcomePreview();
+}
+
+function prefillUserOutcome(username) {
+  const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+  const outcomesBtn = tabBtns.find(b => (b.getAttribute('onclick') || '').includes("'outcomes'"));
+  switchTab('outcomes', outcomesBtn);
+  const picker = document.getElementById('uoUserPicker');
+  if (picker) picker.value = username;
+  pickOutcomeUser(username);
+  document.getElementById('uoMode').focus();
+}
+
+function updateUserOutcomePreview() {
+  const mode = document.getElementById('uoMode').value;
+  const rateInput = document.getElementById('uoCustomRate');
+  const rateRaw = rateInput.value.trim();
+  rateInput.disabled = mode === 'auto';
+
+  const preview = document.getElementById('userOutcomePreview');
+  if (!preview) return;
+  if (mode === 'auto') {
+    preview.innerHTML = 'Rule: <code>auto</code> — removes the per-user override so global settings apply.';
+    return;
+  }
+  const rule = rateRaw !== '' ? `${mode}:${parseFloat(rateRaw)}` : mode;
+  const info = describeOutcomeRule(rule);
+  preview.innerHTML = `Saved rule: <code>${esc(rule)}</code> → <strong>${info.winPct}%</strong> real-account win rate.`;
+}
+
+async function submitUserOutcome(e) {
+  e.preventDefault();
+  const identifier = document.getElementById('uoIdentifier').value.trim();
+  const mode = document.getElementById('uoMode').value;
+  const rate = document.getElementById('uoCustomRate').value.trim();
+  if (!identifier) { toast('Target identifier is required', 'err'); return; }
+  try {
+    const res = await postAdminApi({
+      action: 'set_user_outcome',
+      identifier,
+      mode,
+      rate: mode === 'auto' ? '' : rate
+    });
+    toast(res.rule === 'auto' ? `Cleared outcome override for ${identifier}` : `Set ${identifier} → ${res.rule}`);
+    document.getElementById('uoCustomRate').value = '';
+    await loadDashboardData();
+  } catch (err) {
+    toast(err.message, 'err');
+  }
+}
+
+async function quickUserOutcome(identifier, mode) {
+  try {
+    const res = await postAdminApi({ action: 'set_user_outcome', identifier, mode });
+    toast(res.rule === 'auto' ? `Reset ${identifier} to global outcome` : `Set ${identifier} → ${res.rule}`);
+    await loadDashboardData();
+  } catch (err) {
+    toast(err.message, 'err');
+  }
 }
 
 async function toggleSimAccess(uid) {
