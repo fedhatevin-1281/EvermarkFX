@@ -9,6 +9,7 @@ create table if not exists public.users (
   username text unique not null,
   email text unique,
   phone text,
+  password_hash text,
   real_balance numeric(14,2) not null default 0.00,
   demo_balance numeric(14,2) not null default 10000.00,
   sim_access boolean not null default false,
@@ -16,6 +17,8 @@ create table if not exists public.users (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.users add column if not exists password_hash text;
 
 create index if not exists idx_users_username_lower on public.users (lower(username));
 create index if not exists idx_users_phone on public.users (phone);

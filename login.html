@@ -40,31 +40,40 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg-primary);col
 }
 
 /* Logo */
-.logo-area{display:flex;align-items:center;gap:8px;text-decoration:none;margin-bottom:36px}
+.logo-area{display:flex;align-items:center;gap:8px;text-decoration:none;margin-bottom:32px}
 .logo-icon{width:40px;height:40px;display:block;flex-shrink:0}
 .logo-text{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;color:var(--text-primary);letter-spacing:-.5px}
 .logo-text span{color:var(--green)}
 
 /* Auth box */
-.auth-box{width:100%;max-width:380px}
+.auth-box{width:100%;max-width:400px}
 .auth-box h1{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;margin-bottom:6px}
-.auth-box .subtitle{font-size:14px;color:var(--text-secondary);margin-bottom:28px;line-height:1.5}
+.auth-box .subtitle{font-size:14px;color:var(--text-secondary);margin-bottom:24px;line-height:1.5}
 .auth-box .subtitle a{color:var(--green);text-decoration:none;font-weight:600}
 .auth-box .subtitle a:hover{text-decoration:underline}
 
 /* Form */
 .field{margin-bottom:16px}
 .field label{display:block;font-size:12px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.field .hint{font-size:11.5px;color:var(--text-muted);margin-top:5px;line-height:1.45}
+.input-wrap{position:relative;display:flex;align-items:center}
 .input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-primary);font-family:inherit;font-size:14px;outline:none;transition:border-color .2s}
+.input-wrap .input{padding-right:64px}
 .input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(0,200,83,.1)}
 .input::placeholder{color:var(--text-muted)}
+.toggle-pw{position:absolute;right:10px;background:transparent;border:none;color:var(--text-muted);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;padding:4px 6px;border-radius:6px}
+.toggle-pw:hover{color:var(--text-primary)}
 
 .btn{width:100%;padding:13px;border-radius:10px;border:none;font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
 .btn-green{background:var(--green);color:#000}
 .btn-green:hover{background:var(--green-dark)}
 .btn-green:disabled{opacity:.5;cursor:not-allowed}
+.btn-ghost{background:transparent;color:var(--text-secondary);border:1px solid var(--border);margin-top:10px;font-size:13px;padding:10px}
+.btn-ghost:hover{border-color:var(--border-light);color:var(--text-primary)}
 
-.error-msg{background:var(--red-bg);color:var(--red);border:1px solid rgba(255,23,68,.3);border-radius:8px;padding:10px 14px;font-size:12px;font-weight:600;margin-bottom:16px;display:none;line-height:1.5}
+.error-msg{background:var(--red-bg);color:var(--red);border:1px solid rgba(255,23,68,.3);border-radius:8px;padding:10px 14px;font-size:12.5px;font-weight:600;margin-bottom:16px;display:none;line-height:1.5}
+.info-banner{background:var(--gold-bg);color:var(--gold);border:1px solid rgba(255,193,7,.35);border-radius:10px;padding:12px 14px;font-size:12.5px;margin-bottom:18px;line-height:1.5}
+.info-banner strong{display:block;font-size:13px;margin-bottom:3px}
 
 .divider{display:flex;align-items:center;gap:12px;margin:24px 0;color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:1px}
 .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
@@ -102,24 +111,54 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg-primary);col
     </a>
 
     <div class="auth-box">
-      <h1>Welcome back</h1>
-      <p class="subtitle">Log in to your trading account to continue</p>
+      <h1 id="authHeading">Welcome back</h1>
+      <p class="subtitle" id="authSubtitle">Log in to your trading account to continue</p>
 
       <div class="error-msg" id="errorMsg"></div>
 
       <form id="loginForm" onsubmit="handleLogin(event)">
         <div class="field">
-          <label>Username</label>
+          <label for="username">Username</label>
           <input class="input" type="text" id="username" placeholder="Your username" required autofocus autocomplete="username">
         </div>
         <div class="field">
-          <label>Phone Number</label>
-          <input class="input" type="tel" id="phone" placeholder="e.g. 254712345678" autocomplete="tel">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <input class="input" type="password" id="password" placeholder="Enter your password" autocomplete="current-password">
+            <button type="button" class="toggle-pw" onclick="togglePw('password', this)">Show</button>
+          </div>
+          <div class="hint">Existing account with no password yet? Enter your username and click Sign In to set one.</div>
         </div>
         <button type="submit" class="btn btn-green" id="loginBtn">
           <span id="loginText">Sign In</span>
           <div class="spinner" id="loginSpinner"></div>
         </button>
+      </form>
+
+      <form id="setupPasswordForm" onsubmit="handleSetPassword(event)" style="display:none">
+        <div class="info-banner">
+          <strong>Create a password for <span id="setupUsernameLabel"></span></strong>
+          This account was created before passwords were enabled. Set a password now to protect your account and sign in.
+        </div>
+        <div class="field">
+          <label for="newPassword">New Password</label>
+          <div class="input-wrap">
+            <input class="input" type="password" id="newPassword" placeholder="At least 6 characters" minlength="6" required autocomplete="new-password">
+            <button type="button" class="toggle-pw" onclick="togglePw('newPassword', this)">Show</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="confirmNewPassword">Confirm Password</label>
+          <div class="input-wrap">
+            <input class="input" type="password" id="confirmNewPassword" placeholder="Re-enter your password" minlength="6" required autocomplete="new-password">
+            <button type="button" class="toggle-pw" onclick="togglePw('confirmNewPassword', this)">Show</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-green" id="setupBtn">
+          <span id="setupText">Save Password &amp; Sign In</span>
+          <div class="spinner" id="setupSpinner"></div>
+        </button>
+        <button type="button" class="btn btn-ghost" onclick="backToLogin()">← Back to Sign In</button>
       </form>
 
       <div class="bottom-link">
@@ -151,17 +190,56 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg-primary);col
 </div>
 
 <script>
-// Theme
 if (localStorage.getItem('evermarkTheme') === 'light') document.body.classList.add('light-mode');
 function toggleTheme() {
   const isLight = document.body.classList.toggle('light-mode');
   localStorage.setItem('evermarkTheme', isLight ? 'light' : 'dark');
 }
 
-// If already logged in, redirect to trading
+function togglePw(inputId, btn) {
+  const input = document.getElementById(inputId);
+  const showing = input.type === 'text';
+  input.type = showing ? 'password' : 'text';
+  btn.textContent = showing ? 'Show' : 'Hide';
+}
+
 const existing = JSON.parse(localStorage.getItem('evermarkUser') || 'null');
 if (existing && (existing.username || existing.email)) {
   window.location.replace('/index.html');
+}
+
+let pendingSetupUsername = '';
+
+function saveSessionAndRedirect(user) {
+  localStorage.setItem('evermarkUser', JSON.stringify(user));
+  localStorage.setItem('evermarkRealBalance', (user.real_balance || user.balance || 0).toString());
+  localStorage.setItem('evermarkDemoBalance', (user.demo_balance || 10000).toString());
+  localStorage.removeItem('evermarkUserLoggedOut');
+  window.location.href = '/index.html';
+}
+
+function showPasswordSetup(username) {
+  pendingSetupUsername = username;
+  document.getElementById('errorMsg').style.display = 'none';
+  document.getElementById('loginForm').style.display = 'none';
+  document.getElementById('setupPasswordForm').style.display = 'block';
+  document.getElementById('authHeading').textContent = 'Create your password';
+  document.getElementById('authSubtitle').textContent = 'Finish securing your existing evermarkFX account';
+  document.getElementById('setupUsernameLabel').textContent = '@' + username;
+  document.getElementById('newPassword').value = '';
+  document.getElementById('confirmNewPassword').value = '';
+  setTimeout(() => document.getElementById('newPassword').focus(), 50);
+}
+
+function backToLogin() {
+  pendingSetupUsername = '';
+  document.getElementById('errorMsg').style.display = 'none';
+  document.getElementById('setupPasswordForm').style.display = 'none';
+  document.getElementById('loginForm').style.display = 'block';
+  document.getElementById('authHeading').textContent = 'Welcome back';
+  document.getElementById('authSubtitle').textContent = 'Log in to your trading account to continue';
+  document.getElementById('password').value = '';
+  document.getElementById('username').focus();
 }
 
 async function handleLogin(e) {
@@ -173,7 +251,7 @@ async function handleLogin(e) {
   errorEl.style.display = 'none';
 
   const username = document.getElementById('username').value.trim();
-  const phone = document.getElementById('phone').value.trim();
+  const password = document.getElementById('password').value;
 
   if (!username) {
     errorEl.textContent = 'Please enter your username';
@@ -181,34 +259,84 @@ async function handleLogin(e) {
     return;
   }
 
-  // Show loading
   textEl.textContent = 'Signing in...';
   spinnerEl.style.display = 'inline-block';
   btn.disabled = true;
 
   try {
-    const params = new URLSearchParams({ username });
-    if (phone) params.set('phone', phone);
-    const res = await fetch('/api/auth?' + params.toString());
+    const res = await fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'login', username, password })
+    });
     const data = await res.json();
 
-    if (!res.ok || !data.success) {
-      throw new Error(data.error || 'Login failed. Please check your username.');
+    if (data && data.requiresPasswordSetup) {
+      showPasswordSetup(data.username || username);
+      return;
     }
 
-    // Save user session
-    const user = data.user;
-    localStorage.setItem('evermarkUser', JSON.stringify(user));
-    localStorage.setItem('evermarkRealBalance', (user.real_balance || user.balance || 0).toString());
-    localStorage.setItem('evermarkDemoBalance', (user.demo_balance || 10000).toString());
-    localStorage.removeItem('evermarkUserLoggedOut');
+    if (!res.ok || !data.success) {
+      throw new Error((data && data.error) || 'Login failed. Please check your credentials.');
+    }
 
-    // Redirect to trading
-    window.location.href = '/index.html';
+    saveSessionAndRedirect(data.user);
   } catch (err) {
     errorEl.textContent = err.message;
     errorEl.style.display = 'block';
+  } finally {
     textEl.textContent = 'Sign In';
+    spinnerEl.style.display = 'none';
+    btn.disabled = false;
+  }
+}
+
+async function handleSetPassword(e) {
+  e.preventDefault();
+  const errorEl = document.getElementById('errorMsg');
+  const btn = document.getElementById('setupBtn');
+  const textEl = document.getElementById('setupText');
+  const spinnerEl = document.getElementById('setupSpinner');
+  errorEl.style.display = 'none';
+
+  const password = document.getElementById('newPassword').value;
+  const confirmPassword = document.getElementById('confirmNewPassword').value;
+
+  if (password.length < 6) {
+    errorEl.textContent = 'Password must be at least 6 characters';
+    errorEl.style.display = 'block';
+    return;
+  }
+  if (password !== confirmPassword) {
+    errorEl.textContent = 'Passwords do not match';
+    errorEl.style.display = 'block';
+    return;
+  }
+
+  textEl.textContent = 'Saving password...';
+  spinnerEl.style.display = 'inline-block';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'set_password',
+        username: pendingSetupUsername,
+        password,
+        confirmPassword
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      throw new Error((data && data.error) || 'Could not save password');
+    }
+    saveSessionAndRedirect(data.user);
+  } catch (err) {
+    errorEl.textContent = err.message;
+    errorEl.style.display = 'block';
+    textEl.textContent = 'Save Password & Sign In';
     spinnerEl.style.display = 'none';
     btn.disabled = false;
   }
