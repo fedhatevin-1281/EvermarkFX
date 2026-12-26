@@ -34,7 +34,7 @@ create table if not exists public.platform_settings (
   force_loss_rate numeric(5,2) not null default 85.00,
   min_stake numeric(12,2) not null default 10.00,
   max_stake numeric(12,2) not null default 50000.00,
-  min_deposit numeric(12,2) not null default 300.00,
+  min_deposit numeric(12,2) not null default 1000.00,
   min_withdrawal numeric(12,2) not null default 100.00,
   usd_rate numeric(10,2) not null default 129.00,
   currency text not null default 'usd',
@@ -44,6 +44,10 @@ create table if not exists public.platform_settings (
 insert into public.platform_settings (id)
 values (1)
 on conflict (id) do nothing;
+
+update public.platform_settings
+set min_deposit = 1000.00
+where id = 1;
 
 -- 3. Per-User Outcome Overrides
 create table if not exists public.user_outcomes (

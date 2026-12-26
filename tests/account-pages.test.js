@@ -31,7 +31,7 @@ test('account pages fetch linked and legacy records, paginate, and restrict simu
     const q = parsed.searchParams;
     let data;
     if (table === 'users') data = q.get('username') === 'eq.Alice' ? [user] : [];
-    else if (table === 'platform_settings') data = [{ usd_rate: 130, min_deposit: 300, min_withdrawal: 100 }];
+    else if (table === 'platform_settings') data = [{ usd_rate: 130, min_deposit: 1000, min_withdrawal: 100 }];
     else {
       data = records.filter(record =>
         (q.get('user_id') === 'eq.user-id' ? record.user_id === 'user-id' : record.user_id === null && q.get('username') === `eq.${record.username}`) &&
